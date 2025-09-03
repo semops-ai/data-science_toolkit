@@ -10,6 +10,71 @@ Pandas: Python's "primary data manipulation library," essential for handling tab
 
 Find any data you're interested in, import it, clean it, analyze it (plots, correlations, hypotheses), and present the results. This builds your portfolio.
 
+# D
+
+## Dockerized Jupyter Environment with Pandas Cheat Sheet
+
+## 1. File Structure (example)
+
+pandas-cheatsheet/
+├── Dockerfile
+├── requirements.txt
+├── Pandas_Cheat_Sheet_Transform_Query_Manipulate.ipynb
+
+
+
+## 2. Dockerfile
+
+FROM jupyter/base-notebook:python-3.11
+
+## Install dependencies
+COPY requirements.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
+## Copy the notebook into the working directory
+COPY Pandas_Cheat_Sheet_Transform_Query_Manipulate.ipynb /home/jovyan/
+
+# Set permissions
+RUN chown -R jovyan:users /home/jovyan/
+
+# Set the default command
+CMD ["start-notebook.sh"]
+
+
+
+## 3. requirements.txt
+
+pandas
+
+(Optional: Add seaborn, numpy, or any visualization libs if needed.)
+
+
+## 4. Build and Run
+
+In your terminal, run:
+
+```bash
+# Build the image
+docker build -t pandas-cheatsheet .
+
+# Run the container and mount the current directory
+docker run -p 8888:8888 pandas-cheatsheet
+```
+Then open the printed Jupyter URL (with the token) in your browser.
+
+# Portable and use with Ike
+You can bring the following with you to any client:
+- A Dockerized profiling environment (Postgres, Jupyter, profiling libraries)
+- A VS Code Dev Container with db drivers and AI tools
+Scripts to:
+- Profile any SQL DB
+- Extract schema
+- Parse SQL
+- Suggest joins and relationships
+
+## Use with Ike 
+provide the schema, etc. - local supabase
+
 # Local Supabase
 ocker Compose (Recommended for Local Dev / Simple Hosting)
 
