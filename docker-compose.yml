@@ -1,0 +1,156 @@
+version: '3.8'
+
+services:
+  # Main Data Science Toolkit Container
+  datasci-toolkit:
+    build: .
+    container_name: datasci-toolkit
+    volumes:
+      - .:/workspace
+      - ./data:/workspace/data
+      - ./outputs:/workspace/outputs
+      - ./models:/workspace/models
+      - ./notebooks:/workspace/notebooks
+    ports:
+      - "8888:8888"  # Jupyter
+      - "8080:8080"  # Streamlit/Dash
+      - "8000:8000"  # FastAPI
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - NVIDIA_VISIBLE_DEVICES=all
+    stdin_open: true
+    tty: true
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - datasci-network
+
+  # PostgreSQL (Supabase-compatible)
+  postgres:
+    image: postgres:15-alpine
+    container_name: datasci-postgres
+    environment:
+      POSTGRES_DB: datasci_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: your_password_here
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/init:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - datasci-network
+
+  # Redis for caching and job queues
+  redis:
+    image: redis:7-alpine
+    container_name: datasci-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - datasci-network
+
+  # MinIO for S3-compatible object storage
+  minio:
+    image: minio/minio:latest
+    container_name: datasci-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - datasci-network
+
+  # PGAdmin for PostgreSQL management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: datasci-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "8081:80"
+    depends_on:
+      - postgres
+    networks:
+      - datasci-network
+
+  # Supabase Studio (optional)
+  supabase-studio:
+    image: supabase/studio:latest
+    container_name: datasci-supabase-studio
+    environment:
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_ANON_KEY: your_anon_key_here
+      SUPABASE_SERVICE_KEY: your_service_key_here
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    networks:
+      - datasci-network
+
+  # Vector Database (Chroma)
+  chroma:
+    image: chromadb/chroma:latest
+    container_name: datasci-chroma
+    ports:
+      - "8020:8000"
+    environment:
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/chroma/chroma
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks:
+      - datasci-network
+
+  # MLflow Tracking Server
+  mlflow:
+    image: python:3.11-slim
+    container_name: datasci-mlflow
+    command: >
+      bash -c "
+        pip install mlflow psycopg2-binary &&
+        mlflow server 
+        --backend-store-uri postgresql://postgres:your_password_here@postgres:5432/mlflow_db
+        --default-artifact-root s3://mlflow/artifacts
+        --host 0.0.0.0
+        --port 5000
+      "
+    ports:
+      - "5000:5000"
+    environment:
+      - AWS_ACCESS_KEY_ID=minioadmin
+      - AWS_SECRET_ACCESS_KEY=minioadmin123
+      - MLFLOW_S3_ENDPOINT_URL=http://minio:9000
+    depends_on:
+      - postgres
+      - minio
+    networks:
+      - datasci-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  chroma_data:
+
+networks:
+  datasci-network:
+    driver: bridge

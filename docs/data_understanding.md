@@ -1,4 +1,4 @@
-**Data Preparation and Understanding:**
+# **Data Preparation and Understanding:**
     * **Format:** Your financial and eCommerce data likely exists in databases, data warehouses, or files (CSV, Parquet, etc.). You'll need to load this into a format suitable for analysis and modeling, typically tabular structures (like Pandas DataFrames in Python).
     * **Cleaning:** Handle missing values, outliers, and inconsistencies. Ensure data types are correct (dates are dates, numbers are numbers, categories are categories).
     * **Feature Engineering:** Create relevant features. For time series data, this might include extracting day of week, month, year, calculating rolling averages, or identifying trends and seasonality. For eCommerce, it could involve calculating customer lifetime value, recency, frequency, monetary value (RFM), or product categories.
@@ -8,4 +8,7 @@
         * Understand relationships between different tables if your data is relational (e.g., one customer ID linked to many transactions).
         * Analyze time-series components (trend, seasonality, cycles) in your aggregate data (total revenue, total orders per day/week/month). This informs how you'll model the temporal aspect.
 
-2
+
+# Reference Architecture
+
+Be able to research an industry or domain and quickly create ER understanding and data model 

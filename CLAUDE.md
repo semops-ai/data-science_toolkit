@@ -1,8 +1,5 @@
 ### 🔄 Project Awareness & Context
 - **Always read `PLANNING.md`** at the start of a new conversation to understand the project's architecture, goals, style, and constraints.
-- **Check `TASK.md`** before starting a new task. If the task isn’t listed, add it with a brief description and today's date.
-- **Use consistent naming conventions, file structure, and architecture patterns** as described in `PLANNING.md`.
-- **Use venv_linux** (the virtual environment) whenever executing Python commands, including for unit tests.
 
 ### 🧱 Code Structure & Modularity
 - **Never create a file longer than 500 lines of code.** If a file approaches this limit, refactor by splitting it into modules or helper files.
@@ -17,10 +14,9 @@
 
 Follow Python style guides.
 Use "meaningful variable names
-Avoid "hard coding numbers."
 Utilize list comprehensions and generators.
 Add error handling, commenting, and documentation.
-Use virtual environments.
+Lean towards Object-Oriented Programming (OOP), decorators, debugging, and error handling.
 Create unit tests.
 
 
@@ -33,9 +29,6 @@ Create unit tests.
     - 1 edge case
     - 1 failure case
 
-### ✅ Task Completion
-- **Mark completed tasks in `TASK.md`** immediately after finishing them.
-- Add new sub-tasks or TODOs discovered during development to `TASK.md` under a “Discovered During Work” section.
 
 ### 📎 Style & Conventions
 - **Use Python** as the primary language.
@@ -65,4 +58,3 @@ Create unit tests.
 - **Never assume missing context. Ask questions if uncertain.**
 - **Never hallucinate libraries or functions** – only use known, verified Python packages.
 - **Always confirm file paths and module names** exist before referencing them in code or tests.
-- **Never delete or overwrite existing code** unless explicitly instructed to or if part of a task from `TASK.md`.

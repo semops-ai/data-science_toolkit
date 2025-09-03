@@ -1,111 +1,482 @@
 
-# 🧰 Data Profiling & Lineage Dev Container
+# 🧰 Comprehensive Data Science Toolkit
 
-This development environment is designed for data consultants, analysts, and engineers who need to quickly explore unfamiliar datasets, perform schema inference, and trace lineage across client databases.
+A **containerized, production-ready data science platform** designed for data scientists, analysts, and ML engineers who need powerful tools for **data profiling, synthetic data generation, ML model management, and business scenario simulation**.
 
----
+<div align="center">
 
-## 📦 Included Tools
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
+![GPU](https://img.shields.io/badge/CUDA-Supported-green)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-| Tool | Purpose |
-|------|---------|
-| Python 3.11 | Base language |
-| pandas | Data manipulation and profiling |
-| SQLAlchemy | Database connections |
-| psycopg2-binary | PostgreSQL driver |
-| ydata-profiling | Automated data profiling reports |
-| DuckDB | Lightweight local SQL engine |
-| Jupyter | Notebooks for exploration |
-| sqlparse | Parse SQL to infer lineage and dependencies |
+</div>
 
----
+## 🎯 **What This Toolkit Solves**
 
-## 🚀 Getting Started
+Transform your data science workflow with enterprise-grade capabilities:
 
-### 1. Requirements
-
-- Docker
-- VS Code
-- [Dev Containers Extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
-
-### 2. Using the Dev Container
-
-1. Open this folder in VS Code.
-2. Run **“Reopen in Container”** when prompted.
-3. VS Code will build the container and install all dependencies.
+- 🔍 **Instant Dataset Understanding** - Profile any dataset in seconds with comprehensive quality assessments
+- 🧬 **Synthetic Data Generation** - Create realistic synthetic data using state-of-the-art AI models (SDV, GANs)
+- 📈 **Business Scenario Modeling** - Simulate growth scenarios with granular transaction-level detail
+- 🤖 **ML Model Management** - Complete MLOps pipeline with model registry, training, and deployment
+- 🗄️ **Enterprise Database Integration** - Full PostgreSQL stack with analytics schemas
+- 🐳 **Zero-Setup Environment** - Complete containerized stack with GPU support
 
 ---
 
-## 🧪 Scripts
+## ⚡ **Quick Start**
 
-### sample_profiling.py
+### 1️⃣ **Container Setup** (5 minutes)
+```bash
+# Clone and setup
+git clone <your-repo>
+cd data-science-toolkit
+cp .env.template .env
 
-Basic script to profile a table from a PostgreSQL database.
+# Edit .env with your API keys (optional)
+
+# VS Code Dev Container (Recommended)
+# 1. Open in VS Code
+# 2. Click "Reopen in Container" when prompted
+# 3. Wait for build (first time: ~10 minutes)
+
+# OR Docker Compose
+docker-compose up -d
+docker-compose exec datasci-toolkit bash
+```
+
+### 2️⃣ **Validate Installation**
+```bash
+# Run validation suite
+python scripts/validate_toolkit.py
+
+# Test CLI
+ds-toolkit init
+ds-toolkit version
+```
+
+### 3️⃣ **Try Examples**
+```bash
+# Start Jupyter Lab
+jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+
+# Navigate to notebooks/ and run:
+# - 01_data_profiling_example.ipynb
+# - 02_synthetic_data_generation.ipynb
+```
+
+---
+
+## 🏗️ **Architecture Overview**
+
+```
+┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
+│   Data Layer    │  │   Models Layer  │  │  Synthetic Layer│
+│                 │  │                 │  │                 │
+│ • Data Profiling│  │ • Model Registry│  │ • SDV Generation│
+│ • Quality Assess│  │ • Training Utils│  │ • Scenario Sim  │
+│ • Multi-format  │  │ • Prediction API│  │ • Template Data │
+│   Loading       │  │ • Experiment    │  │ • Growth Models │
+│ • DB Integration│  │   Tracking      │  │ • Validation    │
+└─────────────────┘  └─────────────────┘  └─────────────────┘
+         │                      │                      │
+         └──────────────────────┼──────────────────────┘
+                                │
+                    ┌─────────────────┐
+                    │   Core Layer    │
+                    │                 │
+                    │ • Configuration │
+                    │ • Database Mgmt │
+                    │ • Logging       │
+                    │ • CLI Tools     │
+                    └─────────────────┘
+```
+
+---
+
+## 🚀 **Core Capabilities**
+
+### 📊 **Advanced Data Profiling**
+- **Comprehensive Analysis**: Automated reports with `ydata-profiling` integration
+- **Quality Scoring**: Multi-dimensional data quality assessment (completeness, consistency, validity, uniqueness)
+- **Dataset Comparison**: Schema drift detection and compatibility analysis
+- **Multi-format Support**: CSV, Excel, Parquet, JSON, SQL databases
+- **Visual Reports**: Interactive HTML reports with distributions, correlations, and insights
 
 ```python
-from sqlalchemy import create_engine
-engine = create_engine("postgresql+psycopg2://user:pass@host:5432/dbname")
+from data_science_toolkit.data.profiler import DataProfiler
+
+profiler = DataProfiler()
+profile = profiler.profile_file("data/your_dataset.csv")
+profile.to_file("outputs/comprehensive_report.html")
+
+# Get quality assessment
+quality = profiler.data_quality_assessment(df)
+print(f"Overall Quality Score: {quality['overall_score']:.2f}")
 ```
 
-Edit the connection string and run:
+### 🧬 **Synthetic Data Generation**
+- **Template-Based Generation**: Pre-built templates for ecommerce, financial, healthcare, marketing, IoT
+- **AI-Powered Learning**: SDV integration with CTGAN, TVAE, Gaussian Copula models
+- **Business Scenario Simulation**: Growth modeling with transaction-level granularity
+- **Quality Validation**: Automated synthetic data quality assessment
+- **Privacy-Preserving**: Generate realistic data without exposing sensitive information
 
+```python
+from data_science_toolkit.synthetic.generator import SyntheticDataGenerator
+
+# Template-based generation
+generator = SyntheticDataGenerator()
+ecommerce_data = generator.generate_from_template("ecommerce", num_rows=10000)
+
+# Learn from real data
+synthetic_data = generator.fit_and_generate(
+    real_data, model_type="ctgan", num_rows=5000
+)
+```
+
+### 📈 **Business Scenario Modeling**
+- **Growth Simulation**: Model revenue growth with configurable parameters
+- **Multi-Component Integration**: Revenue, customers, products, marketing scenarios
+- **Granular Control**: Transaction-level data with realistic relationships
+- **Validation Framework**: Ensure scenario realism and consistency
+- **Constraint Handling**: Apply business rules and constraints
+
+```python
+from data_science_toolkit.synthetic.scenarios import ScenarioGenerator, GrowthScenario
+
+scenario = GrowthScenario(
+    scenario_name="Q1 Aggressive Growth",
+    growth_rate_monthly=0.15,  # 15% monthly growth
+    duration_months=6,
+    growth_drivers=["increased_marketing", "new_product"],
+    base_metrics={"daily_revenue": 50000, "daily_transactions": 500}
+)
+
+scenario_gen = ScenarioGenerator()
+results = scenario_gen.create_integrated_scenario(scenario)
+```
+
+### 🤖 **ML Model Management**
+- **Model Registry**: Version control and metadata tracking for all models
+- **Training Framework**: Automated training with hyperparameter tuning (Grid, Random, Optuna)
+- **Prediction API**: Batch and real-time prediction capabilities
+- **Experiment Tracking**: Compare models and track performance metrics
+- **MLflow Integration**: Industry-standard experiment tracking
+- **Multi-Framework Support**: scikit-learn, PyTorch, TensorFlow
+
+#### **🔬 Scikit-learn Integration**
+**Complete integration with all sklearn models** - use any model that inherits from `BaseEstimator`:
+
+```python
+from data_science_toolkit.models.trainer import ModelTrainer
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression, LinearRegression
+from sklearn.svm import SVC, SVR
+from sklearn.neural_network import MLPClassifier
+from sklearn.cluster import KMeans
+from sklearn.tree import DecisionTreeClassifier
+
+# Train any sklearn model with full tracking
+trainer = ModelTrainer()
+results = trainer.train_model(
+    model=RandomForestClassifier(n_estimators=100),
+    X=X_train, y=y_train,
+    model_name="customer_churn_rf",
+    cross_validation=True,        # Automatic sklearn CV
+    auto_register=True           # Save to model registry
+)
+
+# Hyperparameter tuning with sklearn's GridSearchCV/RandomizedSearchCV
+tuning_results = trainer.hyperparameter_tuning(
+    model_class=RandomForestClassifier,
+    param_grid={'n_estimators': [50, 100, 200], 'max_depth': [10, 20, None]},
+    X=X_train, y=y_train,
+    method='grid'  # or 'random' or 'optuna'
+)
+
+# Model comparison with multiple sklearn algorithms
+models = {
+    'random_forest': RandomForestClassifier(),
+    'gradient_boosting': GradientBoostingClassifier(), 
+    'logistic_regression': LogisticRegression(),
+    'svm': SVC(probability=True)
+}
+comparison = trainer.compare_models(models, X_train, y_train)
+```
+
+**📍 Sklearn Components Location:**
+- **Training & Tuning**: `src/data_science_toolkit/models/trainer.py` (lines 13-16, full sklearn metrics integration)
+- **Model Registry**: `src/data_science_toolkit/models/registry.py` (automatic sklearn model detection & joblib serialization)
+- **Evaluation**: `src/data_science_toolkit/models/evaluator.py` (all sklearn classification & regression metrics)
+- **Examples**: `notebooks/03_ml_model_management.ipynb` (complete sklearn workflow demo)
+
+**✅ Supported Sklearn Features:**
+- **All Models**: Any `BaseEstimator` (classifiers, regressors, clusterers, transformers)
+- **All Metrics**: Complete sklearn.metrics integration with automatic model type detection
+- **Preprocessing**: StandardScaler, PCA, feature selection (integrate with sklearn pipelines)
+- **Cross-Validation**: sklearn's `cross_val_score` with configurable folds and scoring
+- **Hyperparameter Tuning**: `GridSearchCV`, `RandomizedSearchCV`, plus Optuna integration
+- **Model Persistence**: Joblib serialization optimized for sklearn models
+
+### 🗄️ **Enterprise Database Integration**
+- **Multi-Schema Architecture**: Separate schemas for analytics, synthetic data, models, experiments
+- **Automated Tracking**: All operations logged with full audit trail
+- **PostgreSQL Backend**: Production-ready with extensions and optimization
+- **Data Lineage**: Track data flow from source to model predictions
+- **Performance Monitoring**: Query performance and usage analytics
+
+---
+
+## 🛠️ **Technology Stack**
+
+### **🔬 Data Science & ML**
+- **Python 3.11** with comprehensive ML ecosystem
+- **PyTorch** & **TensorFlow** with CUDA GPU support
+- **scikit-learn**, **XGBoost**, **LightGBM**, **CatBoost**
+- **SDV** (Synthetic Data Vault) for advanced synthetic data generation
+- **ydata-profiling** for comprehensive data profiling
+- **Optuna** for hyperparameter optimization
+
+### **📊 Data & Analytics**
+- **pandas**, **NumPy**, **SciPy** for data manipulation
+- **matplotlib**, **seaborn**, **plotly** for visualization
+- **DuckDB** for fast analytical queries
+- **SQLAlchemy** for database ORM
+- **Apache Arrow** for high-performance data processing
+
+### **🏗️ Infrastructure**
+- **Docker** containerization with **CUDA** support
+- **PostgreSQL** with analytics extensions
+- **Redis** for caching and job queues
+- **MinIO** for S3-compatible object storage
+- **MLflow** for experiment tracking
+- **ChromaDB** for vector storage
+- **Jupyter Lab** for interactive development
+
+---
+
+## 📁 **Project Structure**
+
+```
+data-science-toolkit/
+├── 🐳 Container Setup
+│   ├── .devcontainer/          # VS Code dev container config
+│   ├── docker-compose.yml      # Full service stack
+│   ├── Dockerfile              # Main container with CUDA
+│   └── requirements.txt        # Python dependencies
+│
+├── 🧠 Core Package
+│   └── src/data_science_toolkit/
+│       ├── core/               # Configuration, logging, database
+│       ├── data/               # Profiling, loading, quality assessment
+│       ├── synthetic/          # Synthetic data generation & scenarios
+│       ├── models/             # ML model management & training
+│       └── utils/              # General utilities
+│
+├── 📊 Usage Examples
+│   ├── notebooks/              # Jupyter examples and tutorials
+│   ├── scripts/                # Utility scripts and validation
+│   └── examples/               # Code examples and demos
+│
+├── 💾 Data & Outputs
+│   ├── data/                   # Raw and processed datasets
+│   ├── outputs/                # Generated reports and results
+│   ├── models/                 # Trained model artifacts
+│   └── sql/                    # Database schemas and migrations
+│
+└── 📚 Documentation
+    ├── README.md               # This comprehensive guide
+    ├── SETUP_GUIDE.md         # Detailed setup instructions
+    ├── PLANNING.md            # Project architecture and goals
+    └── docs/                   # Additional documentation
+```
+
+---
+
+## 🌐 **Service Stack**
+
+After running `docker-compose up`, access these services:
+
+| Service | URL | Purpose |
+|---------|-----|---------|
+| **Jupyter Lab** | http://localhost:8888 | Interactive development |
+| **PostgreSQL** | localhost:5432 | Main database |
+| **PGAdmin** | http://localhost:8081 | Database management |
+| **MLflow** | http://localhost:5000 | Experiment tracking |
+| **MinIO Console** | http://localhost:9001 | Object storage |
+| **ChromaDB** | http://localhost:8020 | Vector database |
+
+---
+
+## 💡 **Use Cases & Applications**
+
+### 🏢 **Enterprise Data Teams**
+- **Data Quality Monitoring**: Automated profiling and quality scoring for data pipelines
+- **Synthetic Data for Testing**: Generate realistic test data for development and QA
+- **Model Governance**: Centralized model registry with version control and audit trails
+
+### 🔬 **Research & Development**
+- **Hypothesis Testing**: Experiment tracking for systematic research
+- **Scenario Planning**: Business growth modeling and impact analysis  
+- **Privacy-Preserving Analytics**: Synthetic data for sensitive dataset analysis
+
+### 🎓 **Education & Training**
+- **Comprehensive Examples**: Ready-to-use notebooks demonstrating best practices
+- **Hands-on Learning**: Complete MLOps pipeline for practical experience
+- **Reproducible Results**: Containerized environment ensures consistency
+
+### 🚀 **Startups & SMBs**
+- **Rapid Prototyping**: Quick dataset understanding and model development
+- **Cost-Effective MLOps**: Enterprise-grade capabilities without enterprise costs
+- **Scalable Architecture**: Grow from prototype to production seamlessly
+
+---
+
+## 🎯 **Getting Results Fast**
+
+### **5-Minute Data Understanding**
+```python
+# Profile any dataset instantly
+profiler = DataProfiler()
+report = profiler.profile_file("mystery_dataset.csv")
+quality = profiler.data_quality_assessment(df)
+
+# Get immediate insights
+print(f"Quality Score: {quality['overall_score']:.2f}")
+print(f"Missing Data: {quality['completeness']['missing_percentage']:.1f}%")
+```
+
+### **10-Minute Synthetic Data**
+```python
+# Generate domain-specific synthetic data
+generator = SyntheticDataGenerator()
+
+# Financial transactions
+financial_data = generator.generate_from_template("financial", num_rows=50000)
+
+# Or learn from your real data
+learned_data = generator.fit_and_generate(your_data, model_type="ctgan")
+```
+
+### **15-Minute ML Pipeline**
+```python
+# Complete ML pipeline with tracking
+trainer = ModelTrainer()
+results = trainer.train_model(
+    model=XGBClassifier(),
+    X=X_train, y=y_train,
+    model_name="customer_prediction",
+    cross_validation=True,
+    auto_register=True
+)
+
+# Model is automatically registered and ready for prediction
+predictor = ModelPredictor()
+predictions = predictor.predict(results['model_id'], new_customer_data)
+```
+
+---
+
+## 🔧 **Advanced Configuration**
+
+### **Environment Variables**
 ```bash
-python sample_profiling.py
+# Database
+DATABASE_URL=postgresql://user:pass@localhost:5432/datasci_db
+
+# ML Services  
+MLFLOW_TRACKING_URI=http://localhost:5000
+OPENAI_API_KEY=your_key_here
+HUGGINGFACE_API_KEY=your_key_here
+
+# Storage
+MINIO_ENDPOINT=http://localhost:9000
+MINIO_ACCESS_KEY=minioadmin
+MINIO_SECRET_KEY=minioadmin123
+```
+
+### **GPU Configuration**
+```yaml
+# docker-compose.yml - GPU support enabled
+services:
+  datasci-toolkit:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
 ```
 
 ---
 
-### starter_notebook.ipynb
+## 🤝 **Contributing**
 
-Use this Jupyter notebook for quick exploration of table metadata and custom profiling.
+This toolkit is designed for **extensibility** and **community contributions**:
 
-To start Jupyter:
+1. **Fork the repository**
+2. **Create feature branch**: `git checkout -b feature/amazing-feature`
+3. **Add your capabilities** following the modular architecture
+4. **Include tests** using the validation framework
+5. **Update documentation** with usage examples
+6. **Submit pull request** with detailed description
 
-```bash
-jupyter notebook --ip=0.0.0.0 --allow-root --NotebookApp.token=''
-```
-
----
-
-### sql_parse_demo.py
-
-Simple example that parses a SQL script and prints each token using `sqlparse`.
-
----
-
-## 🔐 Tips for Consulting Use
-
-- Add a `.env` file for secrets and credentials (not included here)
-- Use `ydata-profiling` to generate full HTML reports for clients
-- Use `duckdb` for offline CSV or parquet profiling
+### **Areas for Contribution**
+- 📊 **New data profiling metrics and visualizations**
+- 🧬 **Additional synthetic data templates and models**
+- 🤖 **ML framework integrations (JAX, Hugging Face, etc.)**
+- 🔌 **Database connectors and data sources**
+- 📈 **Business scenario templates for different industries**
 
 ---
 
-## 📁 File Structure
+## 📞 **Support & Community**
 
-```
-├── Dockerfile
-├── requirements.txt
-├── sample_profiling.py
-├── starter_notebook.ipynb
-├── sql_parse_demo.py
-└── .devcontainer/
-    └── devcontainer.json
-```
+- 📖 **Documentation**: Comprehensive guides and API references
+- 💬 **GitHub Issues**: Bug reports and feature requests
+- 🎓 **Example Notebooks**: Step-by-step tutorials and use cases
+- 🛠️ **Validation Suite**: Automated testing of all capabilities
 
 ---
 
-## 🧳 Portable Use
+## 🏆 **Why Choose This Toolkit**
 
-This repo works across:
-- Postgres / Supabase
-- Snowflake (if driver added)
-- MS Fabric / Synapse (if JDBC used externally)
-- Local CSVs or DuckDB exports
+### **🚀 Production-Ready**
+- **Enterprise-grade architecture** with proper schema design
+- **Comprehensive testing** and validation frameworks
+- **Docker containerization** for consistent deployments
+- **GPU acceleration** for large-scale ML workloads
+
+### **🔬 Research-Friendly** 
+- **Experiment tracking** with MLflow integration
+- **Reproducible environments** with version-controlled containers
+- **Extensible architecture** for custom research needs
+- **Academic-friendly licensing** (MIT)
+
+### **📈 Business-Focused**
+- **Scenario modeling** for business impact analysis
+- **Data quality monitoring** for operational excellence
+- **Synthetic data generation** for privacy compliance
+- **Cost-effective MLOps** for resource optimization
 
 ---
 
-## 🤝 Contributions
+<div align="center">
 
-Made for flexible, system-agnostic data understanding. Feedback and enhancements welcome!
+**Ready to transform your data science workflow?**
+
+⭐ **Star this repo** if it helps your projects!
+
+🚀 **Get started now** with the [Setup Guide](SETUP_GUIDE.md)
+
+🎯 **See it in action** with our [example notebooks](notebooks/)
+
+</div>
+
+---
+
+*Built with ❤️ for the data science community. From rapid prototyping to production deployment, this toolkit has everything you need to turn data into insights and insights into impact.*
 
