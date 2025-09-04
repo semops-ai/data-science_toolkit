@@ -58,6 +58,60 @@ jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
 # Open browser to localhost:8888
 # Navigate to notebooks/ folder
 ```
+Your Data Science Toolkit is NOW RUNNING!
+
+  ✅ Successfully Running Services:
+  - Jupyter Lab: http://localhost:8888 (your main workspace)
+  - ChromaDB: http://localhost:8020 (vector database)
+  - MinIO: http://localhost:9000 (S3 storage)
+  - MLflow: http://localhost:5001 (experiment tracking)
+  - Redis: localhost:6379 (caching)
+  - PGAdmin: http://localhost:8081 (database admin)
+
+Your External Drive: D:/Data is mounted and ready for use
+
+  Ready to Start:
+  1. Open Jupyter Lab: http://localhost:8888
+  2. Start exploring: You have pandas, numpy, matplotlib, seaborn, scikit-learn ready to go
+  3. Data storage: Save files to /workspace/data, /workspace/models, /workspace/outputs - they'll
+  persist on your D: drive
+
+  
+  🚀 Getting Started Steps:
+
+  1. Open Jupyter Lab
+
+  Go to: http://localhost:8888
+
+  2. Choose Your Starting Point:
+
+  1. Start with 01_data_profiling_example.ipynb - it's the most beginner-friendly
+  2. It will show you how to:
+    - Load and explore datasets
+    - Generate data quality reports
+    - Create visualizations
+    - Use pandas, matplotlib, seaborn
+
+  4. Your Working Environment:
+
+  - Save data in /workspace/data (maps to D:/Data/data)
+  - Save notebooks in /workspace/notebooks
+  - Save outputs in /workspace/outputs (maps to D:/Data/outputs)
+
+  5. Quick Test:
+
+  Once in Jupyter Lab, create a new Python notebook and try:
+  import pandas as pd
+  import numpy as np
+  import matplotlib.pyplot as plt
+  import seaborn as sns
+
+  # Test that everything works
+  print("🎉 Data Science Toolkit is ready!")
+  df = pd.DataFrame({'x': np.random.randn(100)})
+  df.plot()
+
+  Just click the link: http://localhost:8888 and you're ready to start! 🎉
 
 ## 📊 Key Features Ready to Use
 

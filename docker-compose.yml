@@ -1,4 +1,3 @@
-version: '3.8'
 
 services:
   # Main Data Science Toolkit Container
@@ -7,14 +6,14 @@ services:
     container_name: datasci-toolkit
     volumes:
       - .:/workspace
-      - ${DATA_DRIVE_PATH:-./data}:/workspace/data
-      - ${DATA_DRIVE_PATH:-./outputs}:/workspace/outputs
-      - ${DATA_DRIVE_PATH:-./models}:/workspace/models
+      - ${DATA_DRIVE_PATH}/data:/workspace/data
+      - ${DATA_DRIVE_PATH}/outputs:/workspace/outputs
+      - ${DATA_DRIVE_PATH}/models:/workspace/models
       - ./notebooks:/workspace/notebooks
     ports:
       - "8888:8888"  # Jupyter
-      - "8080:8080"  # Streamlit/Dash
-      - "8000:8000"  # FastAPI
+      - "8083:8080"  # Streamlit/Dash
+      - "8082:8000"  # FastAPI (avoiding Supabase port conflict)
     environment:
       - JUPYTER_ENABLE_LAB=yes
       - NVIDIA_VISIBLE_DEVICES=all
@@ -28,7 +27,7 @@ services:
               count: 1
               capabilities: [gpu]
     depends_on:
-      - postgres
+      - supabase-db
       - redis
     networks:
       - datasci-network
@@ -119,7 +118,7 @@ services:
 
   # Supabase Studio (Admin UI)
   supabase-studio:
-    image: supabase/studio:20240101-5b08213
+    image: supabase/studio:latest
     container_name: datasci-supabase-studio
     environment:
       STUDIO_PG_META_URL: http://supabase-meta:8080
@@ -152,7 +151,7 @@ services:
       PG_META_DB_USER: supabase_admin
       PG_META_DB_PASSWORD: your_supabase_password
     ports:
-      - "8080:8080"
+      - "8084:8080"
     depends_on:
       - supabase-db
     networks:
