@@ -3,72 +3,111 @@
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Docker Desktop with GPU support (for CUDA)
-- VS Code with Dev Containers extension
-- Git
+- **Docker Desktop** installed and running
+- **Git** (for cloning the repository)
+- **External drive** for data storage (recommended: separate drive like D:/)
+- Windows 10/11, macOS, or Linux
 
 ### 1. Initial Setup
 
 ```bash
 # Clone or navigate to your repository
-cd data-science-toolkit
+cd C:\GitHub\data-science_toolkit
 
-# Copy environment template
+# Copy environment template and configure
 cp .env.template .env
 
-# Edit .env file with your actual values
-# At minimum, set database passwords and API keys you plan to use
+# Edit .env file - IMPORTANT: Set your external drive path
+# Change: DATA_DRIVE_PATH=D:\Data (or your preferred drive/path)
+# Other settings can use defaults for local development
 ```
 
-### 2. Container Setup
+### 2. Configure External Drive Storage
 
-**Option A: VS Code Dev Container (Recommended)**
-1. Open folder in VS Code
-2. When prompted, click "Reopen in Container"
-3. VS Code will build the container automatically (first time takes 10-15 minutes)
+Your toolkit is designed to use a separate drive for data storage to keep your system fast:
 
-**Option B: Docker Compose**
 ```bash
-# Start all services
-docker-compose up -d
+# Windows example - adjust for your setup
+DATA_DRIVE_PATH=D:\Data
 
-# Enter the main container
-docker-compose exec datasci-toolkit bash
+# Linux/Mac example
+DATA_DRIVE_PATH=/mnt/external-drive/DataScience
+
+# The toolkit will automatically create these folders:
+# - D:\Data\data\     (raw datasets)
+# - D:\Data\outputs\  (reports, visualizations)
+# - D:\Data\models\   (saved ML models)
 ```
 
-### 3. Validate Installation
+### 3. Build and Start Services
 
-Once inside the container:
+Choose the method that works best for you:
+
+#### **Method A: VS Code Dev Container (Recommended for Developers)**
+1. **Install VS Code Extensions**:
+   - "Dev Containers" extension by Microsoft
+   - "Docker" extension by Microsoft
+2. **Open Project in VS Code**: File → Open Folder → Select your toolkit folder
+3. **Reopen in Container**: Click "Reopen in Container" when prompted
+4. **VS Code automatically**:
+   - Builds the container (first time: 10-15 minutes)
+   - Starts all 11 services (Jupyter, Supabase, MLflow, etc.)
+   - Installs Python extensions and configures environment
+   - Runs validation script to test everything
+
+#### **Method B: Docker Compose (Command Line)**
+```bash
+# Start all services (first build takes 10-15 minutes)
+docker-compose up -d --build
+
+# Check that all containers started successfully
+docker-compose ps
+```
+
+#### **Method C: Docker Desktop GUI**
+1. **Open Docker Desktop** application
+2. **Navigate to your project folder** in terminal/command prompt
+3. **Run**: `docker-compose up -d --build`
+4. **Monitor in Docker Desktop**: Go to Containers tab to see all services starting
+5. **Visual status**: Green indicators show healthy services
+
+### 4. Validate Installation
+
+Test that everything works correctly:
 
 ```bash
-# Run validation script
+# Method 1: Run validation from command line
+docker exec -it datasci-toolkit python /workspace/scripts/validate_toolkit.py
+
+# Method 2: Run from Jupyter terminal (after opening Jupyter Lab)
 python scripts/validate_toolkit.py
-
-# Or use the CLI
-ds-toolkit init
-ds-toolkit version
 ```
 
-### 4. Try Example Notebooks
+### 5. Access Your Services
 
-```bash
-# Start Jupyter
-jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+Once all containers are running, bookmark these URLs:
 
-# Open browser to localhost:8888
-# Navigate to notebooks/ folder
-```
-Your Data Science Toolkit is NOW RUNNING!
+| Service | URL | Purpose |
+|---------|-----|---------|
+| **Jupyter Lab** | http://localhost:8888 | Main workspace - notebooks and code |
+| **Supabase Studio** | http://localhost:3000 | Database management interface |
+| **MLflow Tracking** | http://localhost:5001 | ML experiment tracking |
+| **PGAdmin** | http://localhost:8081 | Advanced database administration |
+| **MinIO Console** | http://localhost:9001 | File storage management |
 
-  ✅ Successfully Running Services:
-  - Jupyter Lab: http://localhost:8888 (your main workspace)
-  - ChromaDB: http://localhost:8020 (vector database)
-  - MinIO: http://localhost:9000 (S3 storage)
-  - MLflow: http://localhost:5001 (experiment tracking)
-  - Redis: localhost:6379 (caching)
-  - PGAdmin: http://localhost:8081 (database admin)
+## ✅ Installation Complete!
 
-Your External Drive: D:/Data is mounted and ready for use
+Your Data Science Toolkit is NOW RUNNING with:
+
+**Core Services:**
+- 🚀 **Jupyter Lab**: http://localhost:8888 (your main workspace)
+- 🗄️ **Supabase Database**: PostgreSQL with vector support
+- 📊 **MLflow**: http://localhost:5001 (experiment tracking)
+- 🎯 **ChromaDB**: http://localhost:8020 (vector database)
+- 📦 **MinIO**: http://localhost:9001 (S3-compatible storage)
+- ⚡ **Redis**: Caching and job queues
+
+**External Drive**: Your D:/Data is mounted and ready for persistent storage
 
   Ready to Start:
   1. Open Jupyter Lab: http://localhost:8888
@@ -151,16 +190,23 @@ scenario_gen = ScenarioGenerator()
 results = scenario_gen.create_integrated_scenario(scenario)
 ```
 
-## 🛠 Services Available
+## 🛠 All Services Available
 
-After running docker-compose:
+After running `docker-compose up -d`, you have access to:
 
-- **Jupyter Lab**: http://localhost:8888
-- **PostgreSQL**: localhost:5432
-- **PGAdmin**: http://localhost:8081
-- **MinIO S3**: http://localhost:9001
-- **MLflow**: http://localhost:5000
-- **Chroma Vector DB**: http://localhost:8020
+**Primary Interfaces:**
+- **Jupyter Lab**: http://localhost:8888 (main workspace)
+- **Supabase Studio**: http://localhost:3000 (database management)
+- **MLflow Tracking**: http://localhost:5001 (ML experiments)
+
+**Administrative Interfaces:**
+- **PGAdmin**: http://localhost:8081 (database admin)
+- **MinIO Console**: http://localhost:9001 (file storage)
+
+**Backend Services:**
+- **PostgreSQL Database**: localhost:5432 (Supabase backend)
+- **ChromaDB Vector DB**: http://localhost:8020 
+- **Redis Cache**: localhost:6379
 
 ## 📁 Project Structure
 

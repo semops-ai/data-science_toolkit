@@ -1,67 +1,68 @@
 {
-  "name": "Data Science Toolkit with CUDA",
-  "build": {
-    "dockerfile": "../Dockerfile",
-    "context": ".."
-  },
+  "name": "Data Science Toolkit",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "datasci-toolkit",
+  "workspaceFolder": "/workspace",
+  
   "features": {
-    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
     "ghcr.io/devcontainers/features/git:1": {},
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
+  
   "customizations": {
     "vscode": {
       "settings": {
-        "python.defaultInterpreterPath": "/opt/conda/bin/python",
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
         "python.linting.enabled": true,
-        "python.linting.pylintEnabled": true,
-        "python.formatting.provider": "black",
         "python.linting.flake8Enabled": true,
-        "jupyter.jupyterServerType": "local"
+        "python.formatting.provider": "black",
+        "jupyter.jupyterServerType": "local",
+        "jupyter.notebookFileRoot": "${workspaceFolder}",
+        "files.associations": {
+          "*.ipynb": "jupyter-notebook"
+        }
       },
       "extensions": [
         "ms-python.python",
         "ms-python.vscode-pylance",
-        "ms-python.debugpy",
         "ms-toolsai.jupyter",
         "ms-toolsai.jupyter-keymap",
-        "ms-toolsai.jupyter-renderers",
-        "ms-toolsai.vscode-jupyter-cell-tags",
-        "ms-toolsai.vscode-jupyter-slideshow",
-        "bierner.markdown-mermaid",
-        "ms-vscode.vscode-json",
+        "ms-toolsai.jupyter-renderers", 
         "ms-python.black-formatter",
-        "charliermarsh.ruff"
+        "charliermarsh.ruff",
+        "ms-python.isort",
+        "ms-vscode.vscode-json",
+        "redhat.vscode-yaml",
+        "bierner.markdown-mermaid"
       ]
     }
   },
-  "mounts": [
-    "source=${localWorkspaceFolder}/.env,target=/workspace/.env,type=bind,consistency=cached"
-  ],
-  "runArgs": [
-    "--gpus=all",
-    "--shm-size=2g"
-  ],
-  "postCreateCommand": "pip install -e . && pre-commit install || true",
-  "remoteUser": "root",
-  "workspaceFolder": "/workspace",
-  "forwardPorts": [8888, 8080, 5432, 8000],
+  
+  "forwardPorts": [8888, 3000, 5001, 8081, 9001],
   "portsAttributes": {
     "8888": {
-      "label": "Jupyter",
+      "label": "Jupyter Lab",
       "onAutoForward": "notify"
     },
-    "8080": {
-      "label": "Streamlit/Dash",
-      "onAutoForward": "notify"
+    "3000": {
+      "label": "Supabase Studio", 
+      "onAutoForward": "silent"
     },
-    "5432": {
-      "label": "PostgreSQL",
-      "onAutoForward": "ignore"
+    "5001": {
+      "label": "MLflow",
+      "onAutoForward": "silent"
     },
-    "8000": {
-      "label": "FastAPI",
-      "onAutoForward": "notify"
+    "8081": {
+      "label": "PGAdmin",
+      "onAutoForward": "silent"
+    },
+    "9001": {
+      "label": "MinIO Console",
+      "onAutoForward": "silent"
     }
-  }
+  },
+  
+  "postCreateCommand": "python scripts/validate_toolkit.py",
+  "remoteUser": "root",
+  "shutdownAction": "stopCompose"
 }

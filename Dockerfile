@@ -1,4 +1,4 @@
-# Minimal Python container for now
+# Python container with data science toolkit
 FROM python:3.11-slim
 
 # Set environment variables
@@ -8,9 +8,35 @@ ENV PYTHONUNBUFFERED=1
 # Set working directory
 WORKDIR /workspace
 
-# Install just the basics for now
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
 RUN pip install --upgrade pip
-RUN pip install jupyter pandas numpy matplotlib seaborn scikit-learn
+
+# Install core data science packages
+RUN pip install \
+    jupyter \
+    pandas \
+    numpy \
+    matplotlib \
+    seaborn \
+    scikit-learn \
+    ydata-profiling \
+    sdv \
+    faker \
+    python-dotenv \
+    pydantic \
+    joblib
+
+# Copy the package source code
+COPY src/ /workspace/src/
+
+# Install the package in development mode
+RUN pip install -e /workspace/src/
 
 # Create directories
 RUN mkdir -p /workspace/data /workspace/outputs /workspace/models /workspace/notebooks

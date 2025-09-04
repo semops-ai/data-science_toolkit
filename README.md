@@ -28,23 +28,43 @@ Transform your data science workflow with enterprise-grade capabilities:
 ## ⚡ **Quick Start**
 
 ### 1️⃣ **Container Setup** (5 minutes)
+
+**Choose your preferred method:**
+
+#### **🎯 VS Code Dev Container (Recommended for Developers)**
+```bash
+# Clone and setup
+git clone <your-repo>
+cd data-science-toolkit
+cp .env.template .env
+# Edit DATA_DRIVE_PATH in .env for external storage
+
+# Open in VS Code and click "Reopen in Container"
+# First build takes ~10 minutes, then you're ready to go!
+```
+
+#### **⚡ Docker Compose (Command Line)**
 ```bash
 # Clone and setup
 git clone <your-repo>
 cd data-science-toolkit
 cp .env.template .env
 
-# Edit .env with your API keys (optional)
-
-# VS Code Dev Container (Recommended)
-# 1. Open in VS Code
-# 2. Click "Reopen in Container" when prompted
-# 3. Wait for build (first time: ~10 minutes)
-
-# OR Docker Compose
-docker-compose up -d
-docker-compose exec datasci-toolkit bash
+# Start all services
+docker-compose up -d --build
 ```
+
+#### **🖱️ Docker Desktop GUI**
+```bash
+# Setup files
+git clone <your-repo>
+cd data-science-toolkit
+cp .env.template .env
+
+# Then open Docker Desktop → Containers tab → Start your project
+```
+
+📖 **For detailed setup instructions, see [SETUP_GUIDE.md](SETUP_GUIDE.md)**
 
 ### 2️⃣ **Validate Installation**
 ```bash
@@ -127,7 +147,8 @@ print(f"Overall Quality Score: {quality['overall_score']:.2f}")
 ```
 
 ### 🧬 **Synthetic Data Generation**
-- **Template-Based Generation**: Pre-built templates for ecommerce, financial, healthcare, marketing, IoT
+- **5 Pre-Built Templates**: `ecommerce`, `financial`, `healthcare`, `marketing`, `iot` with realistic business logic
+- **Custom Template Creation**: Extensible framework for domain-specific data generation
 - **AI-Powered Learning**: SDV integration with CTGAN, TVAE, Gaussian Copula models
 - **Business Scenario Simulation**: Growth modeling with transaction-level granularity
 - **Quality Validation**: Automated synthetic data quality assessment
@@ -136,15 +157,31 @@ print(f"Overall Quality Score: {quality['overall_score']:.2f}")
 ```python
 from data_science_toolkit.synthetic.generator import SyntheticDataGenerator
 
-# Template-based generation
+# Template-based generation with configuration
 generator = SyntheticDataGenerator()
-ecommerce_data = generator.generate_from_template("ecommerce", num_rows=10000)
+ecommerce_data = generator.generate_from_template(
+    template="ecommerce", 
+    num_records=10000,
+    config={
+        "num_products": 50,
+        "num_customers": 200,
+        "seasonal_boost": True,
+        "date_range": ("2023-01-01", "2024-01-01")
+    }
+)
 
+# All available templates
+templates = ["ecommerce", "financial", "healthcare", "marketing", "iot"]
+for template in templates:
+    data = generator.generate_from_template(template, num_records=1000)
+    
 # Learn from real data
 synthetic_data = generator.fit_and_generate(
-    real_data, model_type="ctgan", num_rows=5000
+    real_data, model_type="ctgan", num_records=5000
 )
 ```
+
+📖 **For custom templates and advanced usage, see [docs/synthetic-data-templates.md](docs/synthetic-data-templates.md)**
 
 ### 📈 **Business Scenario Modeling**
 - **Growth Simulation**: Model revenue growth with configurable parameters
@@ -232,9 +269,11 @@ comparison = trainer.compare_models(models, X_train, y_train)
 
 ### 🗄️ **Enterprise Database Integration**
 - **Local Supabase Stack**: Complete self-hosted Supabase with PostgreSQL, Auth, Storage, and Studio UI
+- **11-Container Architecture**: Jupyter, Supabase (6 services), MLflow, MinIO, ChromaDB, Redis
 - **Multi-Schema Architecture**: Separate schemas for analytics, synthetic data, models, experiments
 - **Vector Database Support**: pgvector extension + ChromaDB for RAG and similarity search
 - **API Gateway**: Kong-powered API routing with authentication and CORS
+- **External Drive Support**: Persistent data storage on separate drives (D:/Data)
 - **Automated Tracking**: All operations logged with full audit trail
 - **Data Lineage**: Track data flow from source to model predictions
 
@@ -274,9 +313,10 @@ comparison = trainer.compare_models(models, X_train, y_train)
 data-science-toolkit/
 ├── 🐳 Container Setup
 │   ├── .devcontainer/          # VS Code dev container config
-│   ├── docker-compose.yml      # Full service stack
-│   ├── Dockerfile              # Main container with CUDA
-│   └── requirements.txt        # Python dependencies
+│   ├── docker-compose.yml      # 11-service stack definition
+│   ├── Dockerfile              # Main toolkit container
+│   ├── .env.template          # Environment configuration template
+│   └── supabase/              # Supabase configuration files
 │
 ├── 🧠 Core Package
 │   └── src/data_science_toolkit/
@@ -289,37 +329,50 @@ data-science-toolkit/
 ├── 📊 Usage Examples
 │   ├── notebooks/              # Jupyter examples and tutorials
 │   ├── scripts/                # Utility scripts and validation
-│   └── examples/               # Code examples and demos
+│   └── examples/               # Code examples and template demos
 │
-├── 💾 Data & Outputs
-│   ├── data/                   # Raw and processed datasets
-│   ├── outputs/                # Generated reports and results
-│   ├── models/                 # Trained model artifacts
+├── 💾 Data & Outputs (External Drive)
+│   ├── D:/Data/data/           # Raw and processed datasets
+│   ├── D:/Data/outputs/        # Generated reports and results
+│   ├── D:/Data/models/         # Trained model artifacts
 │   └── sql/                    # Database schemas and migrations
 │
 └── 📚 Documentation
     ├── README.md               # This comprehensive guide
-    ├── SETUP_GUIDE.md         # Detailed setup instructions
-    ├── PLANNING.md            # Project architecture and goals
-    └── docs/                   # Additional documentation
+    ├── SETUP_GUIDE.md          # Detailed setup instructions  
+    ├── USER_GUIDE.md           # Daily usage and management
+    ├── PLANNING.md             # Project architecture and goals
+    └── docs/                   # Template guides and API docs
+        ├── synthetic-data-templates.md      # Template usage guide
+        └── template-extension-guide.md     # Custom template development
 ```
 
 ---
 
 ## 🌐 **Service Stack**
 
-After running `docker-compose up`, access these services:
+After starting your toolkit (any method), access these services:
 
-| Service | URL | Purpose |
-|---------|-----|---------|
-| **Jupyter Lab** | http://localhost:8888 | Interactive development |
-| **Supabase Studio** | http://localhost:3000 | Database UI & management |
-| **Supabase API** | http://localhost:8000 | REST API & Auth |
-| **PostgreSQL** | localhost:5432 | Main database |
-| **PGAdmin** | http://localhost:8081 | Database management |
-| **MLflow** | http://localhost:5001 | Experiment tracking |
-| **MinIO Console** | http://localhost:9001 | Object storage |
-| **ChromaDB** | http://localhost:8020 | Vector database |
+| Service | URL | Purpose | Container Count |
+|---------|-----|---------|----------------|
+| **Jupyter Lab** | http://localhost:8888 | Interactive development & main workspace | 1 |
+| **Supabase Studio** | http://localhost:3000 | Database management interface | 6 services |
+| **MLflow Tracking** | http://localhost:5001 | ML experiment tracking | 1 |
+| **PGAdmin** | http://localhost:8081 | Advanced database administration | 1 |
+| **MinIO Console** | http://localhost:9001 | S3-compatible file storage | 1 |
+| **ChromaDB** | http://localhost:8020 | Vector database for embeddings | 1 |
+| **Redis** | localhost:6379 | Caching and job queues | 1 |
+
+**Total: 11 containers** working together to provide enterprise-grade data science capabilities.
+
+### **🚀 Container Management**
+
+**3 Ways to Start/Stop:**
+1. **VS Code Dev Container**: `Reopen in Container` → automatic management
+2. **Docker Desktop**: Visual start/stop buttons in Containers tab
+3. **Command Line**: `docker-compose up -d` / `docker-compose down`
+
+📖 **For detailed management instructions, see [USER_GUIDE.md](USER_GUIDE.md)**
 
 ---
 
@@ -366,8 +419,20 @@ print(f"Missing Data: {quality['completeness']['missing_percentage']:.1f}%")
 # Generate domain-specific synthetic data
 generator = SyntheticDataGenerator()
 
-# Financial transactions
-financial_data = generator.generate_from_template("financial", num_rows=50000)
+# Choose from 5 pre-built templates
+templates = ["ecommerce", "financial", "healthcare", "marketing", "iot"]
+financial_data = generator.generate_from_template("financial", num_records=50000)
+
+# Customize with configuration
+ecommerce_data = generator.generate_from_template(
+    template="ecommerce",
+    num_records=10000,
+    config={
+        "seasonal_boost": True,
+        "num_products": 100,
+        "return_rate": 0.05
+    }
+)
 
 # Or learn from your real data
 learned_data = generator.fit_and_generate(your_data, model_type="ctgan")
@@ -488,7 +553,11 @@ This toolkit is designed for **extensibility** and **community contributions**:
 
 ⭐ **Star this repo** if it helps your projects!
 
-🚀 **Get started now** with the [Setup Guide](SETUP_GUIDE.md)
+🚀 **Get started now**: [SETUP_GUIDE.md](SETUP_GUIDE.md)
+
+📖 **Daily usage**: [USER_GUIDE.md](USER_GUIDE.md)
+
+🧬 **Custom templates**: [docs/synthetic-data-templates.md](docs/synthetic-data-templates.md)
 
 🎯 **See it in action** with our [example notebooks](notebooks/)
 
