@@ -56,7 +56,17 @@ ds-toolkit init
 ds-toolkit version
 ```
 
-### 3️⃣ **Try Examples**
+### 3️⃣ **Configure External Drive (Optional)**
+```bash
+# Use separate drive for data storage
+python scripts/setup_external_drive.py D:/DataScience  # Windows
+python scripts/setup_external_drive.py /mnt/data/DataScience  # Linux/Mac
+
+# Or manually edit .env:
+# DATA_DRIVE_PATH=D:/DataScience
+```
+
+### 4️⃣ **Try Examples**
 ```bash
 # Start Jupyter Lab
 jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
@@ -221,11 +231,12 @@ comparison = trainer.compare_models(models, X_train, y_train)
 - **Model Persistence**: Joblib serialization optimized for sklearn models
 
 ### 🗄️ **Enterprise Database Integration**
+- **Local Supabase Stack**: Complete self-hosted Supabase with PostgreSQL, Auth, Storage, and Studio UI
 - **Multi-Schema Architecture**: Separate schemas for analytics, synthetic data, models, experiments
+- **Vector Database Support**: pgvector extension + ChromaDB for RAG and similarity search
+- **API Gateway**: Kong-powered API routing with authentication and CORS
 - **Automated Tracking**: All operations logged with full audit trail
-- **PostgreSQL Backend**: Production-ready with extensions and optimization
 - **Data Lineage**: Track data flow from source to model predictions
-- **Performance Monitoring**: Query performance and usage analytics
 
 ---
 
@@ -248,7 +259,7 @@ comparison = trainer.compare_models(models, X_train, y_train)
 
 ### **🏗️ Infrastructure**
 - **Docker** containerization with **CUDA** support
-- **PostgreSQL** with analytics extensions
+- **Local Supabase**: Self-hosted PostgreSQL, Auth, Storage, Studio UI, Kong Gateway
 - **Redis** for caching and job queues
 - **MinIO** for S3-compatible object storage
 - **MLflow** for experiment tracking
@@ -302,9 +313,11 @@ After running `docker-compose up`, access these services:
 | Service | URL | Purpose |
 |---------|-----|---------|
 | **Jupyter Lab** | http://localhost:8888 | Interactive development |
+| **Supabase Studio** | http://localhost:3000 | Database UI & management |
+| **Supabase API** | http://localhost:8000 | REST API & Auth |
 | **PostgreSQL** | localhost:5432 | Main database |
 | **PGAdmin** | http://localhost:8081 | Database management |
-| **MLflow** | http://localhost:5000 | Experiment tracking |
+| **MLflow** | http://localhost:5001 | Experiment tracking |
 | **MinIO Console** | http://localhost:9001 | Object storage |
 | **ChromaDB** | http://localhost:8020 | Vector database |
 
@@ -383,11 +396,16 @@ predictions = predictor.predict(results['model_id'], new_customer_data)
 
 ### **Environment Variables**
 ```bash
-# Database
-DATABASE_URL=postgresql://user:pass@localhost:5432/datasci_db
+# External Drive (Optional)
+DATA_DRIVE_PATH=D:/DataScience  # Windows example
+
+# Local Supabase
+SUPABASE_URL=http://localhost:8000
+SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+DATABASE_URL=postgresql://supabase_admin:your_supabase_password@localhost:5432/postgres
 
 # ML Services  
-MLFLOW_TRACKING_URI=http://localhost:5000
+MLFLOW_TRACKING_URI=http://localhost:5001
 OPENAI_API_KEY=your_key_here
 HUGGINGFACE_API_KEY=your_key_here
 

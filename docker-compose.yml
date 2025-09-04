@@ -7,9 +7,9 @@ services:
     container_name: datasci-toolkit
     volumes:
       - .:/workspace
-      - ./data:/workspace/data
-      - ./outputs:/workspace/outputs
-      - ./models:/workspace/models
+      - ${DATA_DRIVE_PATH:-./data}:/workspace/data
+      - ${DATA_DRIVE_PATH:-./outputs}:/workspace/outputs
+      - ${DATA_DRIVE_PATH:-./models}:/workspace/models
       - ./notebooks:/workspace/notebooks
     ports:
       - "8888:8888"  # Jupyter
@@ -33,17 +33,23 @@ services:
     networks:
       - datasci-network
 
-  # PostgreSQL (Supabase-compatible)
-  postgres:
-    image: postgres:15-alpine
-    container_name: datasci-postgres
+  # Supabase Database (PostgreSQL with extensions)
+  supabase-db:
+    image: supabase/postgres:15.1.0.147
+    container_name: datasci-supabase-db
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf -c log_min_messages=fatal
     environment:
-      POSTGRES_DB: datasci_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: your_password_here
-      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGPASSWORD: your_supabase_password
+      POSTGRES_PASSWORD: your_supabase_password
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_USER: supabase_admin
+      POSTGRES_INITDB_ARGS: "--auth-host=md5"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - supabase_db_data:/var/lib/postgresql/data
       - ./sql/init:/docker-entrypoint-initdb.d
     ports:
       - "5432:5432"
@@ -87,22 +93,113 @@ services:
     ports:
       - "8081:80"
     depends_on:
-      - postgres
+      - supabase-db
     networks:
       - datasci-network
 
-  # Supabase Studio (optional)
+  # Supabase Kong (API Gateway)  
+  supabase-kong:
+    image: kong:2.8.1
+    container_name: datasci-supabase-kong
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /var/lib/kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth
+      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
+      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
+    volumes:
+      - ./supabase/kong.yml:/var/lib/kong/kong.yml:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      - supabase-db
+    networks:
+      - datasci-network
+
+  # Supabase Studio (Admin UI)
   supabase-studio:
-    image: supabase/studio:latest
+    image: supabase/studio:20240101-5b08213
     container_name: datasci-supabase-studio
     environment:
-      SUPABASE_URL: http://kong:8000
-      SUPABASE_ANON_KEY: your_anon_key_here
-      SUPABASE_SERVICE_KEY: your_service_key_here
+      STUDIO_PG_META_URL: http://supabase-meta:8080
+      POSTGRES_PASSWORD: your_supabase_password
+      DEFAULT_ORGANIZATION_NAME: "Data Science Toolkit"
+      DEFAULT_PROJECT_NAME: "Main Project"
+      SUPABASE_URL: http://supabase-kong:8000
+      SUPABASE_PUBLIC_URL: http://localhost:8000
+      SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+      SUPABASE_SERVICE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
+      LOGFLARE_API_KEY: your-super-secret-and-long-logflare-key
+      LOGFLARE_URL: http://supabase-analytics:4000
+      NEXT_PUBLIC_ENABLE_LOGS: true
     ports:
       - "3000:3000"
     depends_on:
-      - postgres
+      - supabase-kong
+    networks:
+      - datasci-network
+
+  # Supabase Meta (API metadata service)
+  supabase-meta:
+    image: supabase/postgres-meta:v0.68.0
+    container_name: datasci-supabase-meta
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: supabase-db
+      PG_META_DB_PORT: 5432
+      PG_META_DB_NAME: postgres
+      PG_META_DB_USER: supabase_admin
+      PG_META_DB_PASSWORD: your_supabase_password
+    ports:
+      - "8080:8080"
+    depends_on:
+      - supabase-db
+    networks:
+      - datasci-network
+
+  # Supabase Storage (File storage)
+  supabase-storage:
+    image: supabase/storage-api:v0.40.4
+    container_name: datasci-supabase-storage
+    environment:
+      ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+      SERVICE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU
+      POSTGREST_URL: http://supabase-rest:3000
+      PGRST_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+      DATABASE_URL: postgresql://supabase_admin:your_supabase_password@supabase-db:5432/postgres
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: stub
+      GLOBAL_S3_BUCKET: stub
+    volumes:
+      - supabase_storage_data:/var/lib/storage
+    ports:
+      - "5000:5000"
+    depends_on:
+      - supabase-db
+      - supabase-rest
+    networks:
+      - datasci-network
+
+  # Supabase PostgREST (Auto-generated REST API)
+  supabase-rest:
+    image: postgrest/postgrest:v11.2.0
+    container_name: datasci-supabase-rest
+    environment:
+      PGRST_DB_URI: postgresql://authenticator:your_supabase_password@supabase-db:5432/postgres
+      PGRST_DB_SCHEMAS: public,storage,graphql_public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_APP_SETTINGS_JWT_SECRET: super-secret-jwt-token-with-at-least-32-characters-long
+      PGRST_APP_SETTINGS_JWT_EXP: 3600
+    ports:
+      - "3001:3000"
+    depends_on:
+      - supabase-db
     networks:
       - datasci-network
 
@@ -120,7 +217,7 @@ services:
     networks:
       - datasci-network
 
-  # MLflow Tracking Server
+  # MLflow Tracking Server (Updated port to avoid conflict with Supabase Storage)
   mlflow:
     image: python:3.11-slim
     container_name: datasci-mlflow
@@ -128,25 +225,26 @@ services:
       bash -c "
         pip install mlflow psycopg2-binary &&
         mlflow server 
-        --backend-store-uri postgresql://postgres:your_password_here@postgres:5432/mlflow_db
+        --backend-store-uri postgresql://supabase_admin:your_supabase_password@supabase-db:5432/postgres
         --default-artifact-root s3://mlflow/artifacts
         --host 0.0.0.0
         --port 5000
       "
     ports:
-      - "5000:5000"
+      - "5001:5000"
     environment:
       - AWS_ACCESS_KEY_ID=minioadmin
       - AWS_SECRET_ACCESS_KEY=minioadmin123
       - MLFLOW_S3_ENDPOINT_URL=http://minio:9000
     depends_on:
-      - postgres
+      - supabase-db
       - minio
     networks:
       - datasci-network
 
 volumes:
-  postgres_data:
+  supabase_db_data:
+  supabase_storage_data:
   redis_data:
   minio_data:
   chroma_data:
