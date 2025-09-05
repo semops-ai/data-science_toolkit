@@ -3,43 +3,30 @@
 
 FROM python:3.11-slim
 
-# Install system dependencies
+# Install system dependencies and clean up
 RUN apt-get update && apt-get install -y \
     gcc \
     g++ \
     git \
     curl \
     wget \
-    && rm -rf /var/lib/apt/lists/*
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /tmp/* \
+    && rm -rf /var/tmp/*
 
 # Set working directory
 WORKDIR /workspace
 
 # Install Python requirements first (better caching)
-COPY requirements.txt .
-RUN pip install --upgrade pip
-RUN pip install \
-    jupyter \
-    pandas \
-    numpy \
-    matplotlib \
-    seaborn \
-    scikit-learn \
-    ydata-profiling \
-    sdv \
-    faker \
-    python-dotenv \
-    pydantic \
-    joblib \
-    sqlalchemy \
-    psycopg2-binary \
-    redis \
-    chromadb \
-    pytest \
-    optuna \
-    mlflow \
-    loguru \
-    duckdb
+# Use lighter core requirements by default to reduce image size
+COPY requirements-core.txt .
+RUN pip install --upgrade pip && \
+    pip install --no-cache-dir -r requirements-core.txt
+
+# Optional: Copy heavy requirements for manual installation later
+COPY requirements-heavy.txt /workspace/
+COPY requirements.txt /workspace/
 
 # Copy source code and install in development mode
 COPY src/ /workspace/src/

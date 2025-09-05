@@ -1,6 +1,37 @@
 ### 🔄 Project Awareness & Context
 - **Always read `PLANNING.md`** at the start of a new conversation to understand the project's architecture, goals, style, and constraints.
 
+### 🐳 Container Setup (Critical for Rebuilds)
+**Container Strategy**: Optimized model persistence to avoid re-downloading large ML packages
+
+**Key Files:**
+- `.devcontainer/devcontainer.json` - Dev container configuration with bind mounts
+- `requirements-core.txt` - Essential packages (~500MB, fast build)
+- `requirements-heavy.txt` - Optional ML packages (~6-8GB, install on-demand)
+- `scripts/install-heavy-packages.sh` - On-demand heavy package installer
+
+**Container Naming & Ports:**
+- Container name: `datasci-toolkit-dev` (prevents random names like "hardcore_cohen")
+- Jupyter port: 8888 (explicitly mapped in runArgs)
+- Hostname: `datasci-dev`
+
+**Storage Strategy:**
+- **Models/Cache**: `${localWorkspaceFolder}/models/` and `.cache/` - PERSIST across rebuilds
+- **Data**: `${localWorkspaceFolder}/data/` - Use workspace (dev) or external drive (compose)
+- **Environment**: Use `.env` file with `DATA_DRIVE_PATH` for Docker Compose
+
+**Build Optimization:**
+- Base image: ~3GB (core packages only)
+- Heavy packages: Install when needed with `/workspace/scripts/install-heavy-packages.sh`
+- Cache cleanup: `--no-cache-dir`, apt cleanup in Dockerfile
+
+**Common Issues:**
+- Random container names → Check `runArgs` in devcontainer.json
+- Port binding issues → Verify `-p=8888:8888` in runArgs
+- Large rebuild times → Use core requirements first, heavy packages on-demand
+- Drive path issues → Use `${localWorkspaceFolder}` not hardcoded paths
+- Claude extension disabled → Ensure `"anthropic.claude-dev"` is in devcontainer.json extensions list
+
 ### 🧱 Code Structure & Modularity
 - **Never create a file longer than 500 lines of code.** If a file approaches this limit, refactor by splitting it into modules or helper files.
 - **Organize code into clearly separated modules**, grouped by feature or responsibility.
