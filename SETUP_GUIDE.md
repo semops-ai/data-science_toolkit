@@ -76,13 +76,25 @@ docker-compose ps
 
 Test that everything works correctly:
 
+**Choose the right command based on where you are:**
+
 ```bash
-# Method 1: Run validation from command line
+# Method 1: From your HOST machine (outside containers)
 docker exec -it datasci-toolkit python /workspace/scripts/validate_toolkit.py
 
-# Method 2: Run from Jupyter terminal (after opening Jupyter Lab)
+# Method 2: From INSIDE container (VS Code dev container terminal or Jupyter terminal)
 python scripts/validate_toolkit.py
+# or
+python /workspace/scripts/validate_toolkit.py
+
+# Method 3: Docker Compose containers
+docker-compose exec datasci-toolkit python /workspace/scripts/validate_toolkit.py
 ```
+
+**💡 How to tell which terminal you're in:**
+- **Host machine**: Prompt shows `C:\>` (Windows) or `user@hostname:~$` (Linux/Mac)
+- **Inside container**: Prompt shows `root@datasci-dev:/workspace#` or similar container hostname
+- **VS Code container**: Terminal automatically opens inside container
 
 ### 5. Access Your Services
 

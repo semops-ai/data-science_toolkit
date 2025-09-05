@@ -33,8 +33,6 @@ class DataProfiler:
             "explorative": True,
             "minimal": False,
             "sensitive": True,
-            "dark_mode": False,
-            "orange_mode": False,
         }
         
         if config_overrides:
