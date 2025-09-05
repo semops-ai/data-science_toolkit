@@ -106,7 +106,7 @@ cp .env.template .env
 # Edit .env if you want external drive, or leave DATA_DRIVE_PATH= for local storage
 
 # Start only the service containers (not the main toolkit)
-docker-compose up -d supabase-db supabase-studio supabase-kong supabase-meta supabase-rest supabase-storage mlflow redis minio chroma-db pgadmin
+docker-compose up -d supabase-db supabase-studio supabase-kong supabase-meta supabase-rest supabase-storage mlflow redis minio chroma pgadmin
 ```
 
 **Step 2: Use VS Code Dev Container for Development**

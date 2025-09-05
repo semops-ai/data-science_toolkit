@@ -31,6 +31,31 @@ If you're used to hosted platforms, containers might be new. Here's a simple way
 - `datasci-minio` - File storage system
 - And 6 other supporting services
 
+### Why Containers Are Perfect for Data Science
+
+**🐳 Container Benefits You'll Experience:**
+
+- **Experiment Freely** - Those pip install warnings? Ignore them! You're in a container
+- **Can't Break Your System** - Install anything, try experimental packages, run as root
+- **Reproducible** - Same exact environment on any machine (Windows, Mac, Linux)
+- **Disposable** - Mess something up? Rebuild in 2-3 minutes
+- **Isolated** - Different projects use different containers, no conflicts
+
+**Example - Why Pip Warnings Don't Matter:**
+```bash
+# Inside container: Go wild!
+pip install --upgrade pip                    # "Running as root" warning → Ignore it!
+pip install some-experimental-package       # "No virtual env" warning → Container IS your env!
+pip install tensorflow-gpu==2.8.0          # Version conflicts → Only affects this container!
+
+# Outside container: Your system stays clean
+# Rebuild container: Fresh environment every time
+```
+
+**Container vs Hosted Platforms:**
+- **Hosted (Colab, Kaggle)** → Limited packages, can't customize, session timeouts
+- **Containers** → Install anything, full control, runs 24/7, your own cloud stack
+
 ### Key URLs to Bookmark
 
 Once your containers are running, bookmark these:
@@ -307,10 +332,46 @@ docker-compose ps
   - Username: `admin@example.com`
   - Password: `admin123`
 
-### File Storage Management
-- Access MinIO Console at http://localhost:9001
-- Username: `minioadmin`
-- Password: `minioadmin123`
+### File Storage Management (MinIO - S3-Compatible Blob Storage)
+
+**What is MinIO?** Your own private cloud storage that runs locally:
+
+- **S3-Compatible** - Same API as AWS S3, works with existing tools
+- **Local Development** - No internet required, no cloud bills during development
+- **Cloud-Native Patterns** - Learn real cloud storage without cloud complexity
+- **Easy Migration** - Code works exactly the same with real AWS S3 later
+
+**Access MinIO Console:**
+- **URL**: http://localhost:9001
+- **Username**: `minioadmin`
+- **Password**: `minioadmin123`
+
+**Storage Architecture:**
+- **MinIO** → Large files, model artifacts, datasets (like AWS S3)
+- **PostgreSQL** → Structured data, tables, relationships (like AWS RDS)  
+- **Redis** → Cache, sessions (like AWS ElastiCache)
+- **MLflow** → ML tracking, experiments (like AWS SageMaker)
+
+**Code Example - Works with Local MinIO OR Real AWS S3:**
+```python
+import boto3
+
+# Local development (MinIO)
+s3 = boto3.client('s3', endpoint_url='http://localhost:9000',
+                  aws_access_key_id='minioadmin',
+                  aws_secret_access_key='minioadmin123')
+
+# Production (Real AWS S3) - just change this:
+# s3 = boto3.client('s3')  # Uses AWS credentials
+
+# Same code works for both!
+s3.upload_file('model.pkl', 'ml-models', 'trained/model_v1.pkl')
+```
+
+**💡 Migration Path:**
+1. **Develop locally** with MinIO (free, fast, offline)
+2. **Deploy to cloud** by changing endpoint URL
+3. **Hybrid approach** - local development, cloud production
 
 ## 🧪 Testing Your Installation
 
