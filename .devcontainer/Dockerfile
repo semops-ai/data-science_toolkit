@@ -3,13 +3,15 @@
 
 FROM python:3.11-slim
 
-# Install system dependencies and clean up
+# Install system dependencies including Node.js and clean up
 RUN apt-get update && apt-get install -y \
     gcc \
     g++ \
     git \
     curl \
     wget \
+    && curl -fsSL https://deb.nodesource.com/setup_lts.x | bash - \
+    && apt-get install -y nodejs \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /tmp/* \

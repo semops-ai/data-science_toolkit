@@ -522,6 +522,41 @@ services:
 
 ---
 
+## 🔧 **Troubleshooting**
+
+### **Jupyter Lab Not Accessible (localhost:8888)**
+```bash
+# Check if Jupyter is running
+ps aux | grep jupyter
+
+# Check port 8888
+netstat -tlnp | grep 8888
+
+# Manual start with custom token
+jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --token=your-custom-token
+
+# Then access: http://localhost:8888?token=your-custom-token
+```
+
+### **Container Build Issues**
+```bash
+# Clean rebuild
+docker-compose down -v
+docker system prune -f
+docker-compose build --no-cache
+```
+
+### **Import Errors**
+```bash
+# Inside container, install in development mode
+pip install -e .
+
+# Or reinstall requirements
+pip install -r requirements-core.txt
+```
+
+---
+
 ## 🤝 **Contributing**
 
 This toolkit is designed for **extensibility** and **community contributions**:

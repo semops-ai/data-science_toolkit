@@ -125,6 +125,24 @@ model = AutoModel.from_pretrained('bert-base-uncased')  # Uses HF_CACHE_HOME
 
 ## 🆘 **Troubleshooting**
 
+### **Jupyter Lab Not Accessible (localhost:8888)**
+```bash
+# Check if Jupyter is running
+ps aux | grep jupyter
+
+# Check port 8888
+netstat -tlnp | grep 8888
+
+# Clear old runtime files and cookies
+rm -rf ~/.local/share/jupyter/runtime/*
+
+# Manual start with custom token
+jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --token=your-custom-token
+
+# Then access: http://localhost:8888?token=your-custom-token
+# Or clear browser cookies for localhost:8888
+```
+
 ### **Models not found:**
 ```bash
 # Check bind mounts working
