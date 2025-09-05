@@ -72,7 +72,7 @@ models/
 
 Choose the method that works best for you:
 
-#### **Method A: VS Code Dev Container (Recommended for Developers)**
+#### **Method A: VS Code Dev Container (Fast Development)**
 1. **Install VS Code Extensions**:
    - "Dev Containers" extension by Microsoft
    - "Docker" extension by Microsoft
@@ -94,7 +94,38 @@ docker-compose up -d --build
 docker-compose ps
 ```
 
-#### **Method C: Docker Desktop GUI**
+#### **Method C: Hybrid Setup (Development + Full Services) 🔥**
+
+**Best of both worlds**: Fast VS Code development with full database and services
+
+**Step 1: Start Services Stack**
+```bash
+# In your HOST terminal (outside containers)
+cd C:\GitHub\data-science_toolkit
+cp .env.template .env
+# Edit .env if you want external drive, or leave DATA_DRIVE_PATH= for local storage
+
+# Start only the service containers (not the main toolkit)
+docker-compose up -d supabase-db supabase-studio supabase-kong supabase-meta supabase-rest supabase-storage mlflow redis minio chroma-db pgadmin
+```
+
+**Step 2: Use VS Code Dev Container for Development**
+```bash
+# Open VS Code in the same project
+# File → Open Folder → Select your toolkit folder  
+# Click "Reopen in Container" 
+# Now you have: Fast VS Code development + Full services running
+```
+
+**Result**: 
+- ✅ **Jupyter Lab**: http://localhost:8888 (from VS Code container)
+- ✅ **Supabase Studio**: http://localhost:3000 (from Docker Compose)  
+- ✅ **MLflow**: http://localhost:5001 (from Docker Compose)
+- ✅ **All database features** work in your Jupyter notebooks
+- ✅ **Fast rebuilds** (2-3 minutes) when you change code
+- ✅ **Full service stack** for testing and production-like workflows
+
+#### **Method D: Docker Desktop GUI**
 1. **Open Docker Desktop** application
 2. **Navigate to your project folder** in terminal/command prompt
 3. **Run**: `docker-compose up -d --build`
@@ -308,21 +339,31 @@ python -c "from data_science_toolkit.core.database import DatabaseManager; db = 
 
 ## 🔄 **Switching Between Container Configurations**
 
-The toolkit supports two container setups:
+The toolkit supports three container approaches:
 
-### **Enhanced Dev Container** (Current, Faster Rebuilds)
+### **Enhanced Dev Container** (Single Container)
 - **Single container** with model storage optimization
 - **Uses**: Local workspace directories (`data/`, `outputs/`, `models/`)
-- **Best for**: Development, fast iteration
+- **Best for**: Pure development, fast iteration
 - **Services**: Jupyter Lab only
 - **Rebuild time**: 2-3 minutes
+- **Trade-off**: No database/MLflow services
 
-### **Docker Compose Stack** (Full Services)
+### **Docker Compose Stack** (Full Stack)
 - **11 containers** with full service stack
 - **Includes**: Supabase, MLflow, Redis, MinIO, ChromaDB, etc.
 - **Uses**: External drive or local directories for storage
 - **Best for**: Full feature testing, production-like environment
 - **Rebuild time**: 15+ minutes
+- **Trade-off**: Slower development iteration
+
+### **Hybrid Setup** (Best of Both) 🔥
+- **Services from Docker Compose** + **Development from VS Code container**
+- **Uses**: Local workspace for dev, configurable storage for services
+- **Best for**: Daily development with full database/services access
+- **Services**: All services + fast Jupyter development
+- **Rebuild time**: 2-3 minutes for dev changes, services stay running
+- **Trade-off**: Slightly more complex setup
 
 ### **Switch to Docker Compose** (Get Supabase & other services)
 ```bash
@@ -338,6 +379,18 @@ cd .devcontainer
 mv devcontainer.json devcontainer.compose.json
 mv devcontainer.enhanced.json devcontainer.json
 # Restart VS Code and "Reopen in Container"
+```
+
+### **Daily Hybrid Workflow** (Recommended)
+```bash
+# Morning: Start services (run once)
+docker-compose up -d supabase-db supabase-studio mlflow redis
+
+# Development: Use VS Code container (restart as needed)  
+# VS Code → "Reopen in Container" for fast dev cycles
+
+# Evening: Stop services to save resources
+docker-compose down
 ```
 
 ## 📚 Next Steps
