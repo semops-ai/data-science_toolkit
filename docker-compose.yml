@@ -6,9 +6,9 @@ services:
     container_name: datasci-toolkit
     volumes:
       - .:/workspace
-      - ${DATA_DRIVE_PATH}/data:/workspace/data
-      - ${DATA_DRIVE_PATH}/outputs:/workspace/outputs
-      - ${DATA_DRIVE_PATH}/models:/workspace/models
+      - ${DATA_DRIVE_PATH:-./}/data:/workspace/data
+      - ${DATA_DRIVE_PATH:-./}/outputs:/workspace/outputs
+      - ${DATA_DRIVE_PATH:-./}/models:/workspace/models
       - ./notebooks:/workspace/notebooks
     ports:
       - "8888:8888"  # Jupyter

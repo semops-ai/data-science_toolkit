@@ -22,24 +22,53 @@ cp .env.template .env
 # Other settings can use defaults for local development
 ```
 
-### 2. Configure External Drive Storage
+### 2. Configure Data Storage (Optional for Docker Compose)
 
-Your toolkit is designed to use a separate drive for data storage to keep your system fast:
+**VS Code Dev Container**: Uses local workspace directories automatically - no configuration needed.
 
-```bash
-# Windows example - adjust for your setup
-DATA_DRIVE_PATH=D:\Data
+**Docker Compose**: Choose your storage location:
 
-# Linux/Mac example
-DATA_DRIVE_PATH=/mnt/external-drive/DataScience
-
-# The toolkit will automatically create these folders:
-# - D:\Data\data\     (raw datasets)
-# - D:\Data\outputs\  (reports, visualizations)
-# - D:\Data\models\   (saved ML models)
+#### **Option A: Local Storage (Default)**
+Leave `DATA_DRIVE_PATH` empty in `.env` file - data stored in project folder:
 ```
+# .env file - empty value uses local storage
+DATA_DRIVE_PATH=
+```
+Creates: `./data/`, `./outputs/`, `./models/` in your project folder
+
+#### **Option B: External Drive Storage**
+Set `DATA_DRIVE_PATH` to your preferred location:
+```bash
+# Windows examples
+DATA_DRIVE_PATH=D:/DataScience
+DATA_DRIVE_PATH=C:/Users/YourName/DataScience
+
+# Linux/Mac examples  
+DATA_DRIVE_PATH=/home/username/DataScience
+DATA_DRIVE_PATH=/Users/username/DataScience
+```
+Creates folders at your specified location
 
 ### 3. Build and Start Services
+
+**🎯 Current Configuration: Enhanced Model Storage**
+
+This toolkit uses an optimized model storage strategy based on ComfyUI template patterns:
+
+**⚡ Performance Benefits:**
+- **First build**: ~15 minutes (downloads ML packages once)
+- **Future rebuilds**: 2-3 minutes (vs 15-20 min previously)  
+- **Model downloads**: Never again (persistent on host)
+- **HuggingFace models**: Cached permanently
+
+**📁 Model Storage Structure:**
+```
+models/
+├── ml/{sklearn,pytorch,tensorflow,huggingface,onnx,xgboost}
+├── nlp/{transformers,embeddings}  
+└── computer-vision/checkpoints
+.cache/{huggingface,transformers,datasets}
+```
 
 Choose the method that works best for you:
 
@@ -168,61 +197,27 @@ Your Data Science Toolkit is NOW RUNNING with:
 
   Just click the link: http://localhost:8888 and you're ready to start! 🎉
 
-## 📊 Key Features Ready to Use
+## ✅ Installation Complete!
 
-### Data Profiling
-```python
-from data_science_toolkit.data.profiler import DataProfiler
+Your Data Science Toolkit is now running with:
 
-profiler = DataProfiler()
-profile = profiler.profile_file("data/your_file.csv")
-profile.to_file("outputs/profile_report.html")
-```
+**🔗 Access Your Services:**
+- 🚀 **Jupyter Lab**: http://localhost:8888 (your main workspace)
+- 🗄️ **Supabase Studio**: http://localhost:3000 (database management)
+- 📊 **MLflow**: http://localhost:5001 (experiment tracking)
+- ⚡ **Additional Services**: Available when using Docker Compose setup
 
-### Synthetic Data Generation
-```python
-from data_science_toolkit.synthetic.generator import SyntheticDataGenerator
+## 🛠 Service URLs Reference
 
-# Template-based
-generator = SyntheticDataGenerator()
-ecommerce_data = generator.generate_from_template("ecommerce", num_rows=1000)
+**VS Code Dev Container** (Current setup):
+- **Jupyter Lab**: http://localhost:8888
 
-# Learn from real data
-synthetic_data = generator.fit_and_generate(your_real_data, model_type="ctgan")
-```
-
-### Growth Scenario Modeling
-```python
-from data_science_toolkit.synthetic.scenarios import ScenarioGenerator, GrowthScenario
-
-scenario = GrowthScenario(
-    scenario_name="Q1 Growth",
-    growth_rate_monthly=0.15,
-    duration_months=6,
-    growth_drivers=["increased_marketing", "new_product"]
-)
-
-scenario_gen = ScenarioGenerator()
-results = scenario_gen.create_integrated_scenario(scenario)
-```
-
-## 🛠 All Services Available
-
-After running `docker-compose up -d`, you have access to:
-
-**Primary Interfaces:**
+**Docker Compose Stack** (Full services):
 - **Jupyter Lab**: http://localhost:8888 (main workspace)
 - **Supabase Studio**: http://localhost:3000 (database management)
 - **MLflow Tracking**: http://localhost:5001 (ML experiments)
-
-**Administrative Interfaces:**
 - **PGAdmin**: http://localhost:8081 (database admin)
 - **MinIO Console**: http://localhost:9001 (file storage)
-
-**Backend Services:**
-- **PostgreSQL Database**: localhost:5432 (Supabase backend)
-- **ChromaDB Vector DB**: http://localhost:8020 
-- **Redis Cache**: localhost:6379
 
 ## 📁 Project Structure
 
@@ -276,10 +271,30 @@ ps aux | grep jupyter
 # Check port 8888
 netstat -tlnp | grep 8888
 
+# Clear old runtime files and cookies
+rm -rf ~/.local/share/jupyter/runtime/*
+
 # Manual start with custom token
 jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --token=your-custom-token
 
 # Then access: http://localhost:8888?token=your-custom-token
+# Or clear browser cookies for localhost:8888
+```
+
+### Models Not Found
+```bash
+# Check bind mounts working
+docker exec <container> ls -la /workspace/models/
+# Verify host directories exist
+ls -la C:\GitHub\data-science_toolkit\models\
+```
+
+### Cache Not Working
+```bash  
+# Check environment variables
+docker exec <container> echo $TRANSFORMERS_CACHE
+# Verify cache directories  
+docker exec <container> ls -la /workspace/.cache/
 ```
 
 ### Database Connection Issues
@@ -291,14 +306,48 @@ docker-compose ps
 python -c "from data_science_toolkit.core.database import DatabaseManager; db = DatabaseManager(); print(db.test_connection())"
 ```
 
+## 🔄 **Switching Between Container Configurations**
+
+The toolkit supports two container setups:
+
+### **Enhanced Dev Container** (Current, Faster Rebuilds)
+- **Single container** with model storage optimization
+- **Uses**: Local workspace directories (`data/`, `outputs/`, `models/`)
+- **Best for**: Development, fast iteration
+- **Services**: Jupyter Lab only
+- **Rebuild time**: 2-3 minutes
+
+### **Docker Compose Stack** (Full Services)
+- **11 containers** with full service stack
+- **Includes**: Supabase, MLflow, Redis, MinIO, ChromaDB, etc.
+- **Uses**: External drive or local directories for storage
+- **Best for**: Full feature testing, production-like environment
+- **Rebuild time**: 15+ minutes
+
+### **Switch to Docker Compose** (Get Supabase & other services)
+```bash
+cd .devcontainer
+mv devcontainer.json devcontainer.enhanced.json
+mv devcontainer.compose.json devcontainer.json
+# Restart VS Code and "Reopen in Container"
+```
+
+### **Switch back to Enhanced** (Fast development)
+```bash
+cd .devcontainer  
+mv devcontainer.json devcontainer.compose.json
+mv devcontainer.enhanced.json devcontainer.json
+# Restart VS Code and "Reopen in Container"
+```
+
 ## 📚 Next Steps
 
-1. **Explore Notebooks**: Start with `notebooks/01_data_profiling_example.ipynb`
-2. **Run Validation**: Execute `python scripts/validate_toolkit.py`
-3. **Try CLI Tools**: Use `ds-toolkit --help` to see available commands
-4. **Add Your Data**: Place files in `data/` folder and profile them
-5. **Generate Scenarios**: Create business growth simulations
-6. **Build Models**: Use the ML utilities for your specific use cases
+**Container Setup Complete!** Now learn how to use the toolkit:
+
+1. **📖 Read the User Guide**: [USER_GUIDE.md](USER_GUIDE.md) - Complete guide to using pandas, databases, models, etc.
+2. **🧪 Run Validation**: Execute `python scripts/validate_toolkit.py` to test all components
+3. **📊 Start with Examples**: Try `notebooks/01_data_profiling_example.ipynb`
+4. **🔧 Container Management**: Use the switching guide above if you need different services
 
 ## 💡 Tips
 
