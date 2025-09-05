@@ -44,6 +44,8 @@ cp .env.template .env
 # - Future rebuilds: 2-3 minutes (cached models persist!)
 # - Models organized by type: models/ml/pytorch, models/nlp/transformers
 # - HuggingFace cache preserved across rebuilds
+# - Uses local workspace directories (no external drive setup required)
+# - For external drive usage, use Docker Compose method instead
 ```
 
 #### **⚡ Docker Compose (Command Line)**
@@ -84,9 +86,12 @@ ds-toolkit init
 ds-toolkit version
 ```
 
-### 3️⃣ **Configure External Drive (Optional)**
+### 3️⃣ **Configure External Drive (Docker Compose Only)**
 ```bash
-# Use separate drive for data storage
+# External drive setup only applies to Docker Compose method
+# Dev Container uses local workspace directories by default
+
+# For Docker Compose with external drive:
 python scripts/setup_external_drive.py D:/DataScience  # Windows
 python scripts/setup_external_drive.py /mnt/data/DataScience  # Linux/Mac
 
@@ -339,10 +344,10 @@ data-science-toolkit/
 │   ├── scripts/                # Utility scripts and validation
 │   └── examples/               # Code examples and template demos
 │
-├── 💾 Data & Outputs (External Drive)
-│   ├── D:/Data/data/           # Raw and processed datasets
-│   ├── D:/Data/outputs/        # Generated reports and results
-│   ├── D:/Data/models/         # Trained model artifacts
+├── 💾 Data & Outputs
+│   ├── data/                   # Raw and processed datasets (local or external drive)
+│   ├── outputs/                # Generated reports and results (local or external drive)  
+│   ├── models/                 # Trained model artifacts (local or external drive)
 │   └── sql/                    # Database schemas and migrations
 │
 └── 📚 Documentation

@@ -6,7 +6,7 @@ Based on ComfyUI template strategy - **READY TO USE!**
 
 ### **✅ What Was Done:**
 
-1. **Enhanced DevContainer Created**: `.devcontainer/devcontainer.json` now uses bind mounts for persistent model storage
+1. **Enhanced DevContainer Created**: `.devcontainer/devcontainer.json` now uses bind mounts for persistent model storage and local workspace directories
 2. **Model Storage Structure**:
    ```
    models/
@@ -35,8 +35,9 @@ Based on ComfyUI template strategy - **READY TO USE!**
 2. Open VS Code
 3. File → Open Folder → `C:\GitHub\data-science_toolkit`
 4. Click "Reopen in Container" 
-5. VS Code automatically builds with model storage
+5. VS Code automatically builds with model storage (uses local workspace directories)
 6. Access Jupyter at http://localhost:8888
+7. **Note**: Dev container uses local `data/`, `outputs/` folders - no external drive required
 
 ### **Option 2: Manual Docker Build**
 ```bash
@@ -45,6 +46,8 @@ docker build -t datasci-enhanced .
 docker run -d --name datasci-enhanced -p 8888:8888 \
   -v "$(pwd)/../models:/workspace/models" \
   -v "$(pwd)/../.cache:/workspace/.cache" \
+  -v "$(pwd)/../data:/workspace/data" \
+  -v "$(pwd)/../outputs:/workspace/outputs" \
   datasci-enhanced
 ```
 

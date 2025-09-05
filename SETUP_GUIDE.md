@@ -51,9 +51,10 @@ Choose the method that works best for you:
 3. **Reopen in Container**: Click "Reopen in Container" when prompted
 4. **VS Code automatically**:
    - Builds the container (first time: 10-15 minutes)
-   - Starts all 11 services (Jupyter, Supabase, MLflow, etc.)
+   - Uses local workspace directories (no external drive required for dev container)
    - Installs Python extensions and configures environment
    - Runs validation script to test everything
+   - **Note**: Dev container uses local `data/` and `outputs/` folders, while Docker Compose uses external drive if configured
 
 #### **Method B: Docker Compose (Command Line)**
 ```bash
@@ -107,13 +108,16 @@ Your Data Science Toolkit is NOW RUNNING with:
 - 📦 **MinIO**: http://localhost:9001 (S3-compatible storage)
 - ⚡ **Redis**: Caching and job queues
 
-**External Drive**: Your D:/Data is mounted and ready for persistent storage
+**Storage Configuration**:
+- **Dev Container**: Uses local workspace `data/`, `models/`, `outputs/` folders
+- **Docker Compose**: Uses external drive (D:/Data) if configured, otherwise local folders
 
   Ready to Start:
   1. Open Jupyter Lab: http://localhost:8888
   2. Start exploring: You have pandas, numpy, matplotlib, seaborn, scikit-learn ready to go
-  3. Data storage: Save files to /workspace/data, /workspace/models, /workspace/outputs - they'll
-  persist on your D: drive
+  3. Data storage: Save files to /workspace/data, /workspace/models, /workspace/outputs
+     - Dev container: Files stored in local workspace
+     - Docker Compose: Files stored on external drive (if configured)
 
   
   🚀 Getting Started Steps:
@@ -133,9 +137,9 @@ Your Data Science Toolkit is NOW RUNNING with:
 
   4. Your Working Environment:
 
-  - Save data in /workspace/data (maps to D:/Data/data)
-  - Save notebooks in /workspace/notebooks
-  - Save outputs in /workspace/outputs (maps to D:/Data/outputs)
+  - Save data in /workspace/data (dev container: local folder, docker compose: external drive if configured)
+  - Save notebooks in /workspace/notebooks  
+  - Save outputs in /workspace/outputs (dev container: local folder, docker compose: external drive if configured)
 
   5. Quick Test:
 
