@@ -55,6 +55,10 @@ git clone <your-repo>
 cd data-science-toolkit
 cp .env.template .env
 
+# IMPORTANT: Configure data storage location first
+# Edit .env and set DATA_DRIVE_PATH to your preferred directory
+# Or run: python scripts/setup_external_drive.py /your/data/path
+
 # Start all services (first build: 15-20 minutes)
 docker-compose up -d --build
 
@@ -68,6 +72,9 @@ docker-compose up -d --build
 git clone <your-repo>
 cd data-science-toolkit
 cp .env.template .env
+
+# IMPORTANT: Configure data storage in .env first
+# Set DATA_DRIVE_PATH to your preferred directory
 
 # Then open Docker Desktop → Containers tab → Start your project
 # First build: 15-20 minutes (downloads 3GB+ of ML libraries)
@@ -86,17 +93,23 @@ ds-toolkit init
 ds-toolkit version
 ```
 
-### 3️⃣ **Configure External Drive (Docker Compose Only)**
+### 3️⃣ **Configure Data Storage (Docker Compose Only)**
 ```bash
 # External drive setup only applies to Docker Compose method
 # Dev Container uses local workspace directories by default
 
-# For Docker Compose with external drive:
-python scripts/setup_external_drive.py D:/DataScience  # Windows
-python scripts/setup_external_drive.py /mnt/data/DataScience  # Linux/Mac
+# OPTION A: Use the setup script (recommended)
+python scripts/setup_external_drive.py /path/to/your/data/directory
 
-# Or manually edit .env:
-# DATA_DRIVE_PATH=D:/DataScience
+# Examples:
+python scripts/setup_external_drive.py D:/DataScience           # Windows D: drive
+python scripts/setup_external_drive.py C:/Users/YourName/Data  # Windows home folder
+python scripts/setup_external_drive.py /home/username/Data     # Linux home folder
+python scripts/setup_external_drive.py /Users/username/Data    # Mac home folder
+
+# OPTION B: Manually edit .env file
+# Set DATA_DRIVE_PATH to your preferred location (use forward slashes)
+# DATA_DRIVE_PATH=/your/preferred/path
 ```
 
 ### 4️⃣ **Try Examples**

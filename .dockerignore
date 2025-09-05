@@ -2,7 +2,6 @@
 .git
 .gitignore
 *.md
-Dockerfile.optimized
 .dockerignore
 .env*
 outputs/

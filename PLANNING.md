@@ -19,6 +19,17 @@ For more detail on some of these use-cases, see: [docs](docs)
 
 I would like to the toolkit to be in a dev container/docker container so that I can have different versions and keep environments clean and easily moved to different machines, etc.
 
+### Container Setup & Rebuilding Strategy
+
+**IMPORTANT for AI Assistants**: Before working on container configuration or troubleshooting build issues, always check `SETUP_GUIDE.md` and `SETUP_SUMMARY.md` for the current container setup strategy. This project uses an optimized rebuild approach where:
+
+- Large ML packages and models are preserved on the host filesystem via bind mounts
+- First build downloads packages once (~15 minutes)  
+- Subsequent rebuilds for code changes are fast (2-3 minutes)
+- Storage paths are configurable via `.env` for cross-platform compatibility
+
+The container strategy is based on persistent model storage patterns (similar to ComfyUI template) to avoid re-downloading multi-GB ML packages during development iterations.
+
 ## Built-In Testing Validation
 I am still learning a lot of this stuff, so when this toolkit is built, I would like to have some built-in test-data and scripts/code that can "Fire off" a work-flow of the new tools and capabilities we create so that I have the ability to use and understand the tools, libraries, models, etc.
 

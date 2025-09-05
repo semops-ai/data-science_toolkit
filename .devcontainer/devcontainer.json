@@ -1,7 +1,8 @@
 {
   "name": "Data Science Toolkit (Enhanced with Model Storage)",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "Dockerfile",
+    "context": ".."
   },
   "runArgs": [
     "--env-file=${localWorkspaceFolder}/.env"
@@ -27,9 +28,9 @@
     "source=${localWorkspaceFolder}/.cache/transformers,target=/workspace/.cache/transformers,type=bind",
     "source=${localWorkspaceFolder}/.cache/datasets,target=/workspace/.cache/datasets,type=bind",
     
-    // Data directories (use local workspace for dev container)
-    "source=${localWorkspaceFolder}/data,target=/workspace/data,type=bind",
-    "source=${localWorkspaceFolder}/outputs,target=/workspace/outputs,type=bind"
+    // Data directories (use external drive)
+    "source=D:/Data/data,target=/workspace/data,type=bind",
+    "source=D:/Data/outputs,target=/workspace/outputs,type=bind"
   ],
   
   "features": {
