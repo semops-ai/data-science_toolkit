@@ -29,8 +29,19 @@ except ImportError:
 from sklearn.base import BaseEstimator
 import mlflow
 import mlflow.sklearn
-import mlflow.pytorch
-import mlflow.tensorflow
+
+# Conditional MLflow framework imports
+try:
+    import mlflow.pytorch
+    HAS_MLFLOW_PYTORCH = True
+except ImportError:
+    HAS_MLFLOW_PYTORCH = False
+
+try:
+    import mlflow.tensorflow
+    HAS_MLFLOW_TF = True
+except ImportError:
+    HAS_MLFLOW_TF = False
 
 from ..core.logging import get_logger
 from ..data.database_manager import ExtendedDatabaseManager
@@ -389,9 +400,9 @@ class ModelRegistry:
             # Log model based on type
             if model_type == 'sklearn' or isinstance(model, BaseEstimator):
                 mlflow.sklearn.log_model(model, f"{name}_v{version}")
-            elif model_type == 'pytorch' and HAS_TORCH:
+            elif model_type == 'pytorch' and HAS_TORCH and HAS_MLFLOW_PYTORCH:
                 mlflow.pytorch.log_model(model, f"{name}_v{version}")
-            elif model_type == 'tensorflow' and HAS_TF:
+            elif model_type == 'tensorflow' and HAS_TF and HAS_MLFLOW_TF:
                 mlflow.tensorflow.log_model(model, f"{name}_v{version}")
             else:
                 # Use generic Python model
