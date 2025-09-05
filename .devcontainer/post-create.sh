@@ -51,11 +51,11 @@ XGBOOST_MODEL_PATH=/workspace/models/ml/xgboost
 EOF
 
 echo "📦 Installing data science toolkit in development mode..."
-if [ -f "/workspace/src/setup.py" ]; then
-    pip install -e /workspace/src/
+if [ -f "/workspace/pyproject.toml" ]; then
+    pip install -e /workspace/
     echo "✅ Toolkit installed successfully"
 else
-    echo "⚠️ No setup.py found - skipping toolkit installation"
+    echo "⚠️ No pyproject.toml found - skipping toolkit installation"
 fi
 
 echo "🧪 Running validation to test all components..."
