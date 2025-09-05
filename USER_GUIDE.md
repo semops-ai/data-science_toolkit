@@ -442,6 +442,71 @@ docker-compose restart datasci-supabase-db datasci-supabase-studio
 - [ ] Validation passes: `python scripts/validate_toolkit.py`
 - [ ] Example notebook runs: `notebooks/01_data_profiling_example.ipynb`
 
+## ⚡ Docker Build Optimization & Caching
+
+### **🚀 Fast Development Workflow**
+
+Understanding Docker caching is crucial for efficient development:
+
+#### **Daily Development Commands**
+```bash
+# ✅ FAST: Just restart containers (30 seconds)
+docker-compose restart
+
+# ✅ FAST: Rebuild only main container with cache (2-3 minutes)
+docker-compose up -d --build datasci-toolkit
+
+# ✅ FAST: Stop and start containers (keeps cache)
+docker-compose down && docker-compose up -d
+```
+
+#### **Build Time Reference**
+| Operation | First Time | With Cache |
+|-----------|------------|------------|
+| Initial build | 15-20 min | N/A |
+| Code changes | 15-20 min | 1-2 min |
+| Container restart | N/A | 30 seconds |
+| After `docker system prune` | 15-20 min | ❌ |
+
+### **🔧 Smart Container Management**
+
+#### **✅ KEEP Build Cache (Recommended)**
+```bash
+# Safe cleanup - preserves precious build cache
+docker-compose down
+docker container prune -f
+
+# Targeted cleanup when needed
+docker image prune -f        # Remove unused images only
+docker volume prune -f       # Remove unused volumes only
+```
+
+#### **❌ AVOID Cache-Destroying Commands**
+```bash
+# ⚠️ This deletes 3GB+ of cached ML libraries!
+docker system prune -f       # ← Never use this!
+docker system prune -a -f    # ← Definitely never use this!
+
+# ⚠️ Also avoid unless absolutely necessary
+docker-compose down -v       # Removes volumes
+docker-compose build --no-cache  # Ignores cache
+```
+
+### **🔍 Understanding What Gets Cached**
+
+**Heavy Layers (Cached After First Build)**
+- System packages (gcc, g++) - ~74MB
+- Python packages (PyTorch, CUDA) - ~3GB
+- ML libraries (ChromaDB, MLflow) - ~500MB
+- Data science stack (pandas, numpy) - ~200MB
+
+**Light Layers (Rebuild When Changed)**
+- Your source code - ~1MB
+- Configuration files - <1MB
+- Scripts and notebooks - <1MB
+
+**💡 The Magic:** Docker caches the heavy layers and only rebuilds the light layers when you change code!
+
 ## 💡 Pro Tips
 
 1. **Bookmark your URLs** - Save time accessing different components
@@ -451,5 +516,8 @@ docker-compose restart datasci-supabase-db datasci-supabase-studio
 5. **Create notebook templates** - Standardize your workflow
 6. **Use database for structured data** - Files for everything else
 7. **Version your models** - MLflow tracks experiments automatically
+8. **Never run `docker system prune -f`** - It deletes 20+ minutes of build cache!
+9. **Use `docker-compose restart` for quick changes** - Fastest way to apply updates
+10. **Monitor Docker disk usage** - `docker system df` shows cache size
 
 Welcome to your personal data science laboratory! 🧪✨

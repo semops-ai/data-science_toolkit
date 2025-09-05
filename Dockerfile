@@ -30,7 +30,16 @@ RUN pip install \
     faker \
     python-dotenv \
     pydantic \
-    joblib
+    joblib \
+    sqlalchemy \
+    psycopg2-binary \
+    redis \
+    chromadb \
+    pytest \
+    optuna \
+    mlflow \
+    loguru \
+    duckdb
 
 # Copy the package source code
 COPY src/ /workspace/src/

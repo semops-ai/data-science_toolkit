@@ -31,16 +31,19 @@ Transform your data science workflow with enterprise-grade capabilities:
 
 **Choose your preferred method:**
 
-#### **🎯 VS Code Dev Container (Recommended for Developers)**
+#### **🎯 VS Code Dev Container (Recommended - Enhanced Model Storage)**
 ```bash
 # Clone and setup
 git clone <your-repo>
 cd data-science-toolkit
 cp .env.template .env
-# Edit DATA_DRIVE_PATH in .env for external storage
 
 # Open in VS Code and click "Reopen in Container"
-# First build takes ~10 minutes, then you're ready to go!
+# Enhanced setup with persistent model storage:
+# - First build: ~15 minutes (downloads 3GB+ ML packages)
+# - Future rebuilds: 2-3 minutes (cached models persist!)
+# - Models organized by type: models/ml/pytorch, models/nlp/transformers
+# - HuggingFace cache preserved across rebuilds
 ```
 
 #### **⚡ Docker Compose (Command Line)**
@@ -50,8 +53,11 @@ git clone <your-repo>
 cd data-science-toolkit
 cp .env.template .env
 
-# Start all services
+# Start all services (first build: 15-20 minutes)
 docker-compose up -d --build
+
+# IMPORTANT: Future rebuilds are much faster (2-3 minutes)
+# Don't use 'docker system prune -f' - it deletes build cache!
 ```
 
 #### **🖱️ Docker Desktop GUI**
@@ -62,6 +68,8 @@ cd data-science-toolkit
 cp .env.template .env
 
 # Then open Docker Desktop → Containers tab → Start your project
+# First build: 15-20 minutes (downloads 3GB+ of ML libraries)
+# Future builds: 2-3 minutes (uses cached layers)
 ```
 
 📖 **For detailed setup instructions, see [SETUP_GUIDE.md](SETUP_GUIDE.md)**
@@ -513,6 +521,59 @@ This toolkit is designed for **extensibility** and **community contributions**:
 - 🤖 **ML framework integrations (JAX, Hugging Face, etc.)**
 - 🔌 **Database connectors and data sources**
 - 📈 **Business scenario templates for different industries**
+
+---
+
+## ⚡ **Docker Build Optimization**
+
+### **🚀 Fast Development Workflow**
+
+**First Time Setup** (15-20 minutes)
+```bash
+# Downloads 3GB+ of ML libraries (PyTorch, CUDA, etc.)
+docker-compose up -d --build
+```
+
+**Daily Development** (2-3 minutes)
+```bash
+# Only restart containers - no rebuild needed
+docker-compose restart
+
+# For code changes - fast rebuild using cache
+docker-compose up -d --build datasci-toolkit
+```
+
+### **🔧 Docker Cache Management**
+
+**✅ KEEP Build Cache (Fast Rebuilds)**
+```bash
+# Safe cleanup - keeps build cache
+docker-compose down
+docker container prune -f
+
+# Restart specific containers
+docker-compose restart datasci-toolkit
+```
+
+**❌ AVOID Full Cache Purge (Slow Rebuilds)**
+```bash
+# This deletes build cache and forces 15+ minute rebuilds!
+docker system prune -f    # ← Don't use this!
+
+# Instead use targeted cleanup:
+docker container prune -f  # Remove unused containers only
+docker image prune -f      # Remove unused images only
+```
+
+### **📊 Build Time Comparison**
+| Operation | First Time | With Cache |
+|-----------|------------|------------|
+| Fresh build | 15-20 min | 2-3 min |
+| Code changes | 15-20 min | 1-2 min |  
+| Package updates | 15-20 min | 3-5 min |
+| Container restart | N/A | 30 seconds |
+
+**💡 Pro Tip:** The toolkit downloads PyTorch (~888MB), ChromaDB, MLflow, and 50+ data science packages. Docker caches these in layers, so future builds only rebuild what changed!
 
 ---
 

@@ -1,0 +1,68 @@
+{
+  "name": "Data Science Toolkit",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "datasci-toolkit",
+  "workspaceFolder": "/workspace",
+  
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "python.linting.enabled": true,
+        "python.linting.flake8Enabled": true,
+        "python.formatting.provider": "black",
+        "jupyter.jupyterServerType": "local",
+        "jupyter.notebookFileRoot": "${workspaceFolder}",
+        "files.associations": {
+          "*.ipynb": "jupyter-notebook"
+        }
+      },
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-toolsai.jupyter",
+        "ms-toolsai.jupyter-keymap",
+        "ms-toolsai.jupyter-renderers", 
+        "ms-python.black-formatter",
+        "charliermarsh.ruff",
+        "ms-python.isort",
+        "ms-vscode.vscode-json",
+        "redhat.vscode-yaml",
+        "bierner.markdown-mermaid"
+      ]
+    }
+  },
+  
+  "forwardPorts": [8888, 3000, 5001, 8081, 9001],
+  "portsAttributes": {
+    "8888": {
+      "label": "Jupyter Lab",
+      "onAutoForward": "notify"
+    },
+    "3000": {
+      "label": "Supabase Studio", 
+      "onAutoForward": "silent"
+    },
+    "5001": {
+      "label": "MLflow",
+      "onAutoForward": "silent"
+    },
+    "8081": {
+      "label": "PGAdmin",
+      "onAutoForward": "silent"
+    },
+    "9001": {
+      "label": "MinIO Console",
+      "onAutoForward": "silent"
+    }
+  },
+  
+  "postCreateCommand": "python scripts/validate_toolkit.py",
+  "remoteUser": "root",
+  "shutdownAction": "stopCompose"
+}

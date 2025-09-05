@@ -1,8 +1,36 @@
 {
-  "name": "Data Science Toolkit",
-  "dockerComposeFile": "../docker-compose.yml",
-  "service": "datasci-toolkit",
-  "workspaceFolder": "/workspace",
+  "name": "Data Science Toolkit (Enhanced with Model Storage)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "runArgs": [
+    "--env-file=${localWorkspaceFolder}/.env"
+  ],
+  "mounts": [
+    // Model storage - separate directories for different ML frameworks
+    "source=${localWorkspaceFolder}/models/ml/sklearn,target=/workspace/models/ml/sklearn,type=bind",
+    "source=${localWorkspaceFolder}/models/ml/pytorch,target=/workspace/models/ml/pytorch,type=bind", 
+    "source=${localWorkspaceFolder}/models/ml/tensorflow,target=/workspace/models/ml/tensorflow,type=bind",
+    "source=${localWorkspaceFolder}/models/ml/huggingface,target=/workspace/models/ml/huggingface,type=bind",
+    "source=${localWorkspaceFolder}/models/ml/onnx,target=/workspace/models/ml/onnx,type=bind",
+    "source=${localWorkspaceFolder}/models/ml/xgboost,target=/workspace/models/ml/xgboost,type=bind",
+    
+    // NLP models
+    "source=${localWorkspaceFolder}/models/nlp/transformers,target=/workspace/models/nlp/transformers,type=bind",
+    "source=${localWorkspaceFolder}/models/nlp/embeddings,target=/workspace/models/nlp/embeddings,type=bind",
+    
+    // Computer vision models
+    "source=${localWorkspaceFolder}/models/computer-vision/checkpoints,target=/workspace/models/computer-vision/checkpoints,type=bind",
+    
+    // Cache directories - crucial for avoiding re-downloads
+    "source=${localWorkspaceFolder}/.cache/huggingface,target=/workspace/.cache/huggingface,type=bind",
+    "source=${localWorkspaceFolder}/.cache/transformers,target=/workspace/.cache/transformers,type=bind",
+    "source=${localWorkspaceFolder}/.cache/datasets,target=/workspace/.cache/datasets,type=bind",
+    
+    // Data directories (from external drive)
+    "source=D:/Data/data,target=/workspace/data,type=bind",
+    "source=D:/Data/outputs,target=/workspace/outputs,type=bind"
+  ],
   
   "features": {
     "ghcr.io/devcontainers/features/git:1": {},
@@ -38,31 +66,14 @@
     }
   },
   
-  "forwardPorts": [8888, 3000, 5001, 8081, 9001],
+  "forwardPorts": [8888],
   "portsAttributes": {
     "8888": {
       "label": "Jupyter Lab",
       "onAutoForward": "notify"
-    },
-    "3000": {
-      "label": "Supabase Studio", 
-      "onAutoForward": "silent"
-    },
-    "5001": {
-      "label": "MLflow",
-      "onAutoForward": "silent"
-    },
-    "8081": {
-      "label": "PGAdmin",
-      "onAutoForward": "silent"
-    },
-    "9001": {
-      "label": "MinIO Console",
-      "onAutoForward": "silent"
     }
   },
   
-  "postCreateCommand": "python scripts/validate_toolkit.py",
-  "remoteUser": "root",
-  "shutdownAction": "stopCompose"
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "remoteUser": "root"
 }
