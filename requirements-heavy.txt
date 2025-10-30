@@ -1,0 +1,58 @@
+# Heavy ML Libraries (Optional - Install when needed - ~6-8GB total)
+
+# Deep Learning Frameworks (LARGEST - ~6GB)
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+tensorflow>=2.15.0
+
+# Advanced ML
+catboost>=1.2.0
+
+# Time Series (Heavy dependencies)
+prophet>=1.1.0
+pmdarima>=2.0.0
+sktime>=0.21.0
+
+# Advanced Visualization
+bokeh>=3.2.0
+dash>=2.13.0
+streamlit>=1.25.0
+
+# Vector Databases and Search (Large)
+chromadb>=0.4.0
+weaviate-client>=3.22.0
+pinecone-client>=2.2.0
+faiss-cpu>=1.7.0
+
+# Graph Databases
+neo4j>=5.11.0
+networkx>=3.1.0
+igraph>=0.10.0
+
+# Geospatial (Large)
+geopandas>=0.13.0
+folium>=0.14.0
+
+# Image Processing (Large)
+pillow>=10.0.0
+opencv-python>=4.8.0
+imageio>=2.31.0
+
+# Text Processing and NLP (Very Large)
+nltk>=3.8.0
+spacy>=3.6.0
+transformers>=4.33.0
+sentence-transformers>=2.2.0
+
+# Cloud and Storage
+boto3>=1.28.0
+azure-storage-blob>=12.17.0
+google-cloud-storage>=2.10.0
+
+# Advanced Monitoring
+wandb>=0.15.0
+
+# Documentation
+sphinx>=7.1.0
+mkdocs>=1.5.0
