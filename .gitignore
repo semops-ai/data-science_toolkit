@@ -1,0 +1,81 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+venv_linux/
+ENV/
+env.bak/
+venv.bak/
+*.egg-info/
+dist/
+build/
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+*.ipynb_checkpoints
+
+# Data files
+data/
+*.csv
+*.parquet
+*.xlsx
+*.xls
+*.json
+*.db
+*.sqlite
+*.h5
+*.hdf5
+
+# Reports
+reports/
+*.html
+*.pdf
+
+# Models
+models/
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.pth
+*.onnx
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+docker-compose.override.yml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Docker
+postgres_data/
+duckdb_data/
+minio_data/
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Credentials and secrets
+*.pem
+*.key
+*.crt
+credentials/
+secrets/

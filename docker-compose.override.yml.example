@@ -1,0 +1,64 @@
+# Example override file for local development
+# Copy this to docker-compose.override.yml and uncomment services you need
+
+version: '3.8'
+
+services:
+  # Example: Only run specific services for lightweight development
+  # base-python:
+  #   profiles: ["minimal"]
+  
+  # synthetic-data:
+  #   profiles: ["data-gen"]
+  
+  # data-profiling:
+  #   profiles: ["profiling"]
+  
+  # ml-tools:
+  #   profiles: ["ml"]
+  
+  # Example: Add Redis for caching
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: ds-redis
+  #   ports:
+  #     - "6379:6379"
+  #   networks:
+  #     - ds-network
+  
+  # Example: Add MinIO for S3-compatible storage
+  # minio:
+  #   image: minio/minio:latest
+  #   container_name: ds-minio
+  #   ports:
+  #     - "9000:9000"
+  #     - "9001:9001"
+  #   environment:
+  #     - MINIO_ROOT_USER=minioadmin
+  #     - MINIO_ROOT_PASSWORD=minioadmin
+  #   volumes:
+  #     - minio_data:/data
+  #   command: server /data --console-address ":9001"
+  #   networks:
+  #     - ds-network
+  
+  # Example: Add Airflow for workflow orchestration
+  # airflow:
+  #   image: apache/airflow:2.8.0
+  #   container_name: ds-airflow
+  #   environment:
+  #     - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+  #     - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://postgres:postgres@postgres:5432/airflow
+  #   volumes:
+  #     - ./dags:/opt/airflow/dags
+  #     - ./logs:/opt/airflow/logs
+  #     - ./plugins:/opt/airflow/plugins
+  #   ports:
+  #     - "8080:8080"
+  #   depends_on:
+  #     - postgres
+  #   networks:
+  #     - ds-network
+
+# volumes:
+#   minio_data:

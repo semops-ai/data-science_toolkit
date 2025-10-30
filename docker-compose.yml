@@ -1,0 +1,218 @@
+version: '3.8'
+
+services:
+  # Base Python service with pandas and numpy
+  base-python:
+    build:
+      context: ./services/base-python
+      dockerfile: Dockerfile
+    container_name: ds-base-python
+    volumes:
+      - workspace_data:/workspace
+      - shared_data:/data
+    networks:
+      - ds-network
+    tty: true
+    stdin_open: true
+    # Uncomment to keep running
+    # command: tail -f /dev/null
+
+  # Synthetic data generation service
+  synthetic-data:
+    build:
+      context: ./services/synthetic-data
+      dockerfile: Dockerfile
+    container_name: ds-synthetic-data
+    volumes:
+      - workspace_data:/workspace
+      - shared_data:/data
+      - synthetic_data:/synthetic
+    networks:
+      - ds-network
+    depends_on:
+      - base-python
+    tty: true
+    stdin_open: true
+    # Uncomment to keep running
+    # command: tail -f /dev/null
+
+  # Data profiling service
+  data-profiling:
+    build:
+      context: ./services/data-profiling
+      dockerfile: Dockerfile
+    container_name: ds-data-profiling
+    volumes:
+      - workspace_data:/workspace
+      - shared_data:/data
+      - reports_data:/reports
+    networks:
+      - ds-network
+    depends_on:
+      - base-python
+    tty: true
+    stdin_open: true
+    # Uncomment to keep running
+    # command: tail -f /dev/null
+
+  # SQL and database tools
+  sql-tools:
+    build:
+      context: ./services/sql-tools
+      dockerfile: Dockerfile
+    container_name: ds-sql-tools
+    volumes:
+      - workspace_data:/workspace
+      - shared_data:/data
+      - sql_scripts:/sql
+    networks:
+      - ds-network
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-}
+      - POSTGRES_HOST=${POSTGRES_HOST:-postgres}
+      - POSTGRES_PORT=${POSTGRES_PORT:-5432}
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_DB=${POSTGRES_DB:-datatools}
+    depends_on:
+      - postgres
+    tty: true
+    stdin_open: true
+    # Uncomment to keep running
+    # command: tail -f /dev/null
+
+  # Jupyter notebook service
+  jupyter:
+    build:
+      context: ./services/jupyter
+      dockerfile: Dockerfile
+    container_name: ds-jupyter
+    ports:
+      - "8888:8888"
+    volumes:
+      - workspace_data:/workspace
+      - shared_data:/data
+      - notebooks_data:/notebooks
+      - jupyter_config:/root/.jupyter
+    networks:
+      - ds-network
+    environment:
+      - JUPYTER_TOKEN=${JUPYTER_TOKEN:-}
+    depends_on:
+      - base-python
+    command: jupyter notebook --ip=0.0.0.0 --allow-root --NotebookApp.token=${JUPYTER_TOKEN:-} --notebook-dir=/workspace
+
+  # Machine Learning service
+  ml-tools:
+    build:
+      context: ./services/ml-tools
+      dockerfile: Dockerfile
+    container_name: ds-ml-tools
+    volumes:
+      - workspace_data:/workspace
+      - shared_data:/data
+      - models_data:/models
+      - ml_cache:/root/.cache
+    networks:
+      - ds-network
+    depends_on:
+      - base-python
+    tty: true
+    stdin_open: true
+    # Uncomment to keep running
+    # command: tail -f /dev/null
+
+  # PostgreSQL database
+  postgres:
+    image: postgres:15-alpine
+    container_name: ds-postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_DB=${POSTGRES_DB:-datatools}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - ds-network
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # DuckDB service (standalone analytical database)
+  duckdb:
+    build:
+      context: ./services/duckdb
+      dockerfile: Dockerfile
+    container_name: ds-duckdb
+    volumes:
+      - workspace_data:/workspace
+      - shared_data:/data
+      - duckdb_data:/duckdb
+    networks:
+      - ds-network
+    tty: true
+    stdin_open: true
+    # Uncomment to keep running
+    # command: tail -f /dev/null
+
+  # API service (FastAPI)
+  api:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    container_name: ds-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - workspace_data:/workspace
+      - shared_data:/data
+      - api_uploads:/uploads
+    networks:
+      - ds-network
+    depends_on:
+      - postgres
+      - base-python
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:postgres@postgres:5432/datatools}
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+networks:
+  ds-network:
+    driver: bridge
+    name: data-science-network
+
+volumes:
+  # Core data volumes
+  workspace_data:
+    name: ds-workspace
+  shared_data:
+    name: ds-shared-data
+  notebooks_data:
+    name: ds-notebooks
+  reports_data:
+    name: ds-reports
+  models_data:
+    name: ds-models
+  
+  # Service-specific volumes
+  postgres_data:
+    name: ds-postgres
+  duckdb_data:
+    name: ds-duckdb
+  synthetic_data:
+    name: ds-synthetic
+  sql_scripts:
+    name: ds-sql-scripts
+  api_uploads:
+    name: ds-api-uploads
+  
+  # Configuration and cache volumes
+  jupyter_config:
+    name: ds-jupyter-config
+  ml_cache:
+    name: ds-ml-cache
